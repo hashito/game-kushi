@@ -34,6 +34,15 @@ export function preopenContext() {
   };
 }
 
+/** 1.46.2: the browser starts its audio service and asks the output device at the first AudioContext: 0.3-10 s of a stopped page on a cold
+ *  start (27 runs, Windows); after the device list has come, 0.04-0.6 s.  Asking for the device list does that in the background (no permission is asked, the answer is not used): call it when the page
+ *  opens, await the returned function (at most ms) before the first context. */
+export function warmAudioOut() {
+  let done = Promise.resolve(false);
+  try { if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) done = navigator.mediaDevices.enumerateDevices().then(() => true, () => false); } catch (e) { /* not allowed here */ }
+  return (ms = 20000) => Promise.race([done, new Promise((r) => setTimeout(() => r(false), ms))]);
+}
+
 export class Audio {
   constructor() {
     this.ctx = null;

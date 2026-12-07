@@ -37,7 +37,7 @@ import { ProgressUI } from './progress-ui.js';
 import { createInventory, viewItemHtml } from './inventory-ui.js';
 import { createReleaseNotes } from './release-notes.js';
 import { Store } from './store.js';
-import { Audio, preopenContext } from './audio.js';
+import { Audio, preopenContext, warmAudioOut } from './audio.js';
 import * as MG from './task-minigames.js';
 import { buildWorld, pickInteractable, pickInteractableAt, selectablesOf } from './world-from-plan.js';
 import { lockedLabel, exposeGf } from './interact-select.js';
@@ -245,6 +245,10 @@ export function createGame(cfg) {
   renderer.setSize(innerWidth, innerHeight, false);
   if (manifest.style === 'pixel' && cfg.mods && cfg.mods.pixel) ctx.pixelStyle = cfg.mods.pixel.createPixelStyle({ THREE, renderer, scene, canvas, options: manifest.pixel || {} });
   const fg = ctx.frameGuard = new FrameGuard({ renderer, overlay: FrameGuard.query(), dynres: pixelLowres ? undefined : { targetMs: 1000 / 40, min: ctx.isTouch ? 0.6 : 0.8, max: Math.min(devicePixelRatio || 1, look.tier === 'high' ? 2 : 1.5) } });   // ?perf shows hitches
+  const audioOut = warmAudioOut();
+  renderer.kitTHREE = THREE;   // 1.46.3: for prewarm's clipping planes
+  renderer.kitDraw = () => look.render();   // 1.46.2: prewarm asks the game's own frame which target the scene is drawn into (frame-guard tapDraw)
+  fg.holdDyn = true;   // 1.46.1: the resolution stays put until the boot is done (frame-guard holdDyn)
   ctx.jobs = new JobQueue({ budgetMs: 3, guard: fg });
 
   // progression: the tasks ARE the goals
@@ -1182,10 +1186,12 @@ ${it.desc}` : ''}`, ...(it.photo ? { img: it.photo } : {}) };
     // prepared here it stays private until the first click / key, which then only adopts and resumes it (js/audio.js prepare)
     // (1.16.4) a game's own sound class (or one with its own init()) cannot adopt: the kit opens the context for it instead, handed to its first `new AudioContext()`
     if (ctx.audio && !ctx.audio.ctx) {
+      await audioOut();   // 1.46.2: the audio service is up before the first context (warmAudioOut)
       if (ctx.audio instanceof Audio && ctx.audio.init === Audio.prototype.init) { try { await ctx.audio.prepare(); } catch (e) { console.warn('audio prepare', e); } }
       else if (typeof ctx.audio.init === 'function' && !audioHandoff) { try { audioHandoff = preopenContext(); } catch (e) { console.warn('audio preopen', e); } await new Promise((r) => setTimeout(r, 0)); }
     }
     ctx.booted = true;
+    fg.holdDyn = false; if (fg.dyn) { fg.dyn.ema = fg.dyn.target; fg.dyn.bad = fg.dyn.good = 0; }   // 1.46.1: start judging the frames from here
     if (ctx.pixelStyle) ctx.pixelStyle.booted = true;
     if (status) status.textContent = '';
     if (btn) { btn.disabled = false; btn.textContent = saved ? (td.restartLabel || 'はじめから') : 'はじめる'; }

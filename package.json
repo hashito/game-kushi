@@ -24,6 +24,7 @@
     "check:talk": "node tools/talk-move.mjs . --public --path dot-fps/ --query \"qa=1&scene=choba\"",
     "check:traps": "node tools/check-traps-floors.mjs .",
     "data": "node tools/gen-data.mjs",
-    "images": "node tools/gen-images.mjs"
+    "images": "node tools/gen-images.mjs",
+    "check:start": "node tools/check-start.mjs . --root public"
   }
 }

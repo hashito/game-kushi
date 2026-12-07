@@ -117,5 +117,31 @@ if (fs.existsSync(sm)) {
   for (const u of urls) if (!s.includes(`<loc>${u}</loc>`)) s = s.replace('</urlset>', `  <url><loc>${u}</loc><lastmod>${lastmod}</lastmod></url>\n</urlset>`);
   fs.writeFileSync(sm, s);
 }
+// 6. /dot-fps is the cleared version (2.6.0): every file it loads stays as it was, at the same address (frozen/, see frozen/README.md).
+//    The newer file goes to /beta/<path> and only / and /dot load it (import map; release notes by game.json).
+const FROZEN = path.join(ROOT, 'frozen'), moved = {};
+for (const e of fs.readdirSync(FROZEN, { recursive: true, withFileTypes: true })) {
+  if (!e.isFile() || e.name === 'README.md') continue;
+  const abs = path.join(e.parentPath || e.path, e.name), rel = path.relative(FROZEN, abs).split(path.sep).join('/'), pub = path.join(PUB, rel);
+  if (!rel.startsWith('dot-fps/')) {
+    const to = path.join(PUB, 'beta', rel), dir = path.posix.dirname(`/${rel}`);
+    let src = fs.readFileSync(pub, 'utf8');
+    if (rel.endsWith('.js')) src = src.replace(/(\bfrom\s*|\bimport\s*\(\s*|^import\s*)(["'`])(\.\.?\/[^"'`]*)/gm, (m, a, q, sp) => `${a}${q}${path.posix.join(dir, sp)}`);
+    fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, src);
+    moved[`/${rel}`] = `/beta/${rel}`;
+  }
+  fs.copyFileSync(abs, pub);
+}
+const maps = Object.fromEntries(Object.entries(moved).filter(([k]) => k.endsWith('.js')));
+for (const d of ['', ...targets.map((t) => t.path).filter((p) => !fs.existsSync(path.join(FROZEN, p)))]) {
+  const page = path.join(PUB, d, 'index.html'), gf = path.join(PUB, d, 'game.json');
+  const html = fs.readFileSync(page, 'utf8'), m = html.match(/<script type="importmap">\s*([\s\S]*?)\s*<\/script>/);
+  if (!m) { console.error(`build-dot: ${page} has no import map`); process.exit(1); }
+  const map = JSON.parse(m[1]); Object.assign(map.imports, maps);
+  fs.writeFileSync(page, html.replace(m[0], () => `<script type="importmap">\n${JSON.stringify(map)}\n</script>`));
+  const g = JSON.parse(fs.readFileSync(gf, 'utf8'));
+  for (const [k, v] of Object.entries(g.data || {})) if (typeof v === 'string' && moved[`/${v.replace(/^\//, '')}`]) g.data[k] = moved[`/${v.replace(/^\//, '')}`];
+  fs.writeFileSync(gf, JSON.stringify(g, null, 2) + '\n');
+}
 const size = (d) => fs.readdirSync(d, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).reduce((a, e) => a + fs.statSync(path.join(e.parentPath || e.path, e.name)).size, 0);
 console.log(`built ${targets.map((t) => `public/${t.path}/`).join(' ')} (dot layer ${Math.round(size(LAYER) / 1024)} KB, root assets shared; ${urls.join(' ')})`);

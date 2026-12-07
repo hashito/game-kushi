@@ -46,6 +46,9 @@ export function createRenderer(o = {}) {
   const tier = o.tier || detectTier(browserEnv());
   const t = tierOf(tier);
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: o.antialias ?? t.antialias, powerPreference: "high-performance", stencil: false, ...(o.params || {}) });
+  // 1.46.1 (水無瀬病院 2026-12-06): ask the GPU its limits now, while it is idle (three caches them). Asked later (the texture library) the
+  // call waited behind the environment's and the boot's shader compiles: 1.4 s of a frozen title
+  try { renderer.capabilities.getMaxAnisotropy(); } catch (e) { /* no GL yet */ }
   setupRenderer(renderer, o.preset || "office", t);
   return renderer;
 }
