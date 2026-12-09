@@ -300,7 +300,7 @@ export function installFuda(ext, G) {
 
   ext.registerInteract('sealdoor', {
     // from the side a charm may not be put up (inside 燻しの間), the door is just a door
-    prompt: (o) => (asDoor(o) ? (ctx.world.doors.get(o.id).isOpen ? '[E] 扉を閉める' : '[E] 扉を開ける') : sealPrompt(o.seal)),
+    prompt: (o) => (asDoor(o) ? (((d) => (d.isOpen ? `[E] ${d.def.label || '戸'}を閉める` : `[E] ${d.def.label || '戸'}を開ける`))(ctx.world.doors.get(o.id))) : sealPrompt(o.seal)),
     run: (o) => { if (asDoor(o)) { const d = ctx.world.doors.get(o.id); if (d.isOpen) d.close(); else d.open(); return; } sealRun(o.seal); },
   });
   ext.registerInteract('fuda', {

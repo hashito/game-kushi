@@ -99,9 +99,11 @@ export function installStory(ext, G) {
   function chase2(again) {
     setFlag('chase2'); ctx.checkpoint = { ...CP.chase2 }; ctx.hush();
     // 2.7.0 (director panel: the chase began behind your back): the eyes go to the hatch she comes out of
-    G.turnTo = { x: 6.6, y: ctx.world.floorY(1) + 0.5, z: -0.5, t: 0.9 };
+    // again (panel round 3: after a catch she stood lit at the ladder's mouth, face and all): the eyes stay on the way out, she comes up later
+    if (!again) G.turnTo = { x: 6.6, y: ctx.world.floorY(1) + 0.5, z: -0.5, t: 0.9 };
     G.trail = [{ x: 6.6, z: -0.5 }];
-    G.ghostStart('follow', { at: { room: 'SAGYO', x: 6.6, z: -0.5 }, floor: 1, rise: again ? 3.0 : 2.4, onCatch: catchChase });
+    const go = () => G.ghostStart('follow', { at: { room: 'SAGYO', x: 6.6, z: -0.5 }, floor: 1, rise: again ? 3.0 : 2.4, onCatch: catchChase });
+    if (again) { G.ghostStop(); later(() => { if (!done('T_ESCAPE') && flag('chase2') && G.gh.mode === 'off') go(); }, 1800); } else go();
     ctx.sound('stinger'); ctx.fx && ctx.fx.spook && ctx.fx.spook(0.7);
     later(() => say(again ? 'chase_reset' : 'chase_up', 6, { urgent: true }), 300);
     later(() => { if (G.gh.mode === 'follow') { ctx.voiceLine && ctx.voiceLine('assets/voice/chase_haru-1.mp3', null, { prio: 'story' }); ctx.ui.say(`<span class="who">ハル</span>「${haruCall()}」`, 5); } }, 4200);
@@ -131,6 +133,7 @@ export function installStory(ext, G) {
   }
   /** the run back did not end: the seals as they were when the comb was taken, she back by the drying rack */
   function resetHunt() {
+    G.lookIbu = false;
     const s = huntSnap || { fuda: G.fuda, seals: { K_IBU: [Math.max(1, G.sealN('K_IBU')), 0], K_FLUE: [Math.max(2, G.sealN('K_FLUE')), 0, 1] } };
     G.fuda = s.fuda; for (const [id, v] of Object.entries(s.seals)) G.setSeal(id, v[0], v[1], v.length > 2 ? !!v[2] : null, v.length > 3 ? v[3] : null);
     // 2.4.0 #10: a charm she burnt off a door or a lid during the run is back on it after a catch
@@ -348,7 +351,7 @@ export function installStory(ext, G) {
     await talk('rise', '奥の棚');
     ctx.setLight(false); G.candleOut = true; ctx.sound('stinger'); ctx.fx && ctx.fx.spook && ctx.fx.spook(1);
     G.boxGlow.i = 0.9; ctx.world.setLampFloor(0, true);
-    G.ghostStart('hunt', { at: lureSpot(), wait: 1.0, onCatch: catchHunt });
+    G.lookIbu = false; G.ghostStart('hunt', { at: lureSpot(), wait: 1.0, onCatch: catchHunt });
     say('hunt_go', 6, { urgent: true }); later(() => { if (G.candleOut) say('ev_dark', 5); }, 6500);
     ctx.save();
   }
@@ -487,6 +490,8 @@ export function installStory(ext, G) {
     if (G.turnTo && ctx.fp) { const T0 = G.turnTo, p = ctx.camera.position; T0.t -= dt; const want = Math.atan2(-(T0.x - p.x), -(T0.z - p.z)); let d = want - ctx.fp.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); const k = Math.min(1, dt * 4); ctx.fp.yaw += d * k; const wp = Math.atan2(T0.y - p.y, Math.hypot(T0.x - p.x, T0.z - p.z)); ctx.fp.pitch += (wp - ctx.fp.pitch) * k; if (T0.t <= 0) G.turnTo = null; }
     if (!active) return;
     if (G.charmsDown && G.chobaCharms) { const D = G.charmsDown; D.t += dt; if (D.t > 0.12) { D.t = 0; D.n -= 1; G.chobaCharms.count = Math.max(0, D.n); if (D.n % 4 === 0) ctx.sound('paper'); if (D.n <= 0) { G.chobaCharms.visible = false; G.charmsDown = null; } } }
+    // 2.7.0 (panel round 3): running past 燻しの間 in the dark, the eyes go to its door, where the charm she burns glows (once per run)
+    if (G.gh.mode === 'hunt' && !G.lookIbu && ctx.state.room === 'DORO' && ctx.fp) { const p = ctx.camera.position; if (Math.hypot(p.x - 3.6, p.z + 9.0) < 3.2) { G.lookIbu = true; G.turnTo = { x: 3.7, y: ctx.world.floorY(0) + 1.3, z: -9.0, t: 0.8 }; } }
     if (G.safeWait) { G.safeWait.t += dt; const p0 = cam(); if (G.gh.mode === 'off' || G.gh.room === 'MISE' || Math.hypot(G.gh.x - p0.x, G.gh.z - p0.z) < 3.4 || G.safeWait.t > 10) safeStop(); }
     const c = cam(), room = ctx.state.room;
     // the phone rings until it is answered: the bell of a black phone, from the phone (2.0, #5)

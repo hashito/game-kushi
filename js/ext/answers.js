@@ -46,7 +46,7 @@ export function installAnswers(ext, G) {
     },
   });
   ext.registerInteract('kladder', {
-    prompt: (o) => (o.locked && o.locked() ? '[E] はしご（閉じてある）' : `[E] ${o.label || 'はしごを使う'}`),
+    prompt: (o) => (o.locked && o.locked() ? '[E] 揚げ戸（札で閉じてある）' : `[E] ${o.label || 'はしごを使う'}`),
     run: (o) => { if (o.locked && o.locked()) { ctx.answer(o.hint || W.stair_shut); return; } ctx.useStairs(o); },
   });
 

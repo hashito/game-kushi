@@ -278,3 +278,8 @@ body:has(> .gf-ending) #gf-test-badge { display: none; }   /* 1.37.6: the test-m
 @keyframes gf-end-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes gf-end-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .gf-ending-photo { animation: none; } .gf-ending-text > * { animation: none; opacity: 1; } }
+
+/* 2.7.0 (director panel round 3): on a phone the goal, the step and the [E] tag wrap to two lines instead of ending in … (「渡すか、返すか」 lost its back half) */
+body.gf-phone #hud.hud-compact #guide:not([data-open]) .sg-title,
+body.gf-phone #hud.hud-compact .pg-hud .pg-head, body.gf-phone #hud.hud-compact .pg-hud .pg-now,
+body.gf-phone #t-right #prompt { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
