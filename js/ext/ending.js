@@ -8,7 +8,7 @@ import { showKamishibai } from '../kit/kamishibai.js';
 import { showEndingScene } from '../kit/ending-scene.js';
 import { Store } from '../kit/store.js';
 
-const HINT = { E1: '櫛を、ハルさんに。', E2: '櫛を、揚げ戸の下へ。', E3: 'ハルさんの手紙は、三通ある。' };
+const HINT = { E1: '櫛を、ハルさんに。', E2: '返したあと、帳場の札はそのままに。', E3: 'ハルさんの手紙は、三通ある。' };
 const MARKS = [['decide', '櫛を持ち帰った所から']];
 
 export function installEnding(ext, G) {

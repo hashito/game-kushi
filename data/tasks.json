@@ -448,7 +448,7 @@
       "T_KOSHI"
     ],
     "title": "格子戸の向こうの、奥の室に入る",
-    "meaning": "千草さんが五十二年いた部屋。奥の棚に、櫛の箱がある。",
+    "meaning": "ハルさんの言った奥の棚は、この部屋にある。棚に、紐をかけた櫛の箱。",
     "hint": "格子戸に [E]（札がはがれたので開く）。",
     "steps": [
       {
@@ -611,6 +611,62 @@
     ]
   },
   {
+    "id": "T_END",
+    "stage": "L5",
+    "room": "MISE",
+    "station": "S_CHOBA",
+    "needs": [
+      "T_SEAL"
+    ],
+    "title": "帳場のハルさんのところへ行く",
+    "meaning": "櫛を渡す。返したなら、そのことを話す。ハルさんの答えを聞いたら、**表の戸へ**。",
+    "hint": "店の間の右奥の帳場の格子。",
+    "steps": [
+      {
+        "text": "店の間へ戻る",
+        "done": "room",
+        "room": "MISE"
+      },
+      {
+        "text": "帳場の格子の前に立つ",
+        "done": "look",
+        "emphasis": "station:S_CHOBA"
+      },
+      {
+        "text": "[E] でハルさんと話す",
+        "done": "task"
+      }
+    ]
+  },
+  {
+    "id": "T_OUT",
+    "stage": "L5",
+    "room": "OMOTE",
+    "station": "S_OUT",
+    "needs": [
+      "T_END"
+    ],
+    "title": "表の戸を開けて、外へ出る",
+    "meaning": "ハルさんは、もう戸を押さえていない。**自分の手で、表の戸を開けて**外へ出る。",
+    "hint": "店の間の西の、表の土間。いちばん南の格子の戸。",
+    "steps": [
+      {
+        "text": "表の土間へ行く",
+        "done": "room",
+        "room": "OMOTE"
+      },
+      {
+        "text": "表の戸の前に立つ",
+        "done": "look",
+        "emphasis": "station:S_OUT"
+      },
+      {
+        "text": "[E] で表の戸を開ける",
+        "done": "task"
+      }
+    ]
+  },
+  {
     "id": "T_THINK",
     "stage": "L5",
     "room": "SAGYO",
@@ -649,62 +705,6 @@
       },
       {
         "text": "[E] で札をはがし、櫛を返す",
-        "done": "task"
-      }
-    ]
-  },
-  {
-    "id": "T_END",
-    "stage": "L5",
-    "room": "MISE",
-    "station": "S_CHOBA",
-    "needs": [
-      "T_SEAL"
-    ],
-    "title": "帳場のハルさんのところへ行く",
-    "meaning": "櫛を渡すか、千草さんに返したことを話す。ハルさんの答えを聞いたら、**表の戸へ**。",
-    "hint": "店の間の右奥の帳場の格子。",
-    "steps": [
-      {
-        "text": "店の間へ戻る",
-        "done": "room",
-        "room": "MISE"
-      },
-      {
-        "text": "帳場の格子の前に立つ",
-        "done": "look",
-        "emphasis": "station:S_CHOBA"
-      },
-      {
-        "text": "[E] でハルさんと話す",
-        "done": "task"
-      }
-    ]
-  },
-  {
-    "id": "T_OUT",
-    "stage": "L5",
-    "room": "OMOTE",
-    "station": "S_OUT",
-    "needs": [
-      "T_END"
-    ],
-    "title": "表の土間へ歩いて、表の戸を開ける",
-    "meaning": "ハルさんは、もう戸を押さえていない。**自分の手で、表の戸を開けて**外へ出る。",
-    "hint": "店の間の西の、表の土間。いちばん南の格子の戸。",
-    "steps": [
-      {
-        "text": "表の土間へ行く",
-        "done": "room",
-        "room": "OMOTE"
-      },
-      {
-        "text": "表の戸の前に立つ",
-        "done": "look",
-        "emphasis": "station:S_OUT"
-      },
-      {
-        "text": "[E] で表の戸を開ける",
         "done": "task"
       }
     ]

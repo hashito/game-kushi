@@ -1,5 +1,5 @@
 {
-  "kit": "b01abcfd",
+  "kit": "2b687d2e",
   "dest": "js/kit",
   "modules": [
     "game-core",
@@ -157,7 +157,7 @@
     "check-room-cull.mjs"
   ],
   "hashes": {
-    "js\\kit\\game-core.js": "4921014ec36b",
+    "js\\kit\\game-core.js": "fd41c3a2d960",
     "js\\kit\\item-kinds.js": "9b67d808c2f3",
     "js\\kit\\item-models.js": "5cc334f5801e",
     "js\\kit\\prop-geo.js": "89b9dabf8cf4",
@@ -173,7 +173,7 @@
     "js\\kit\\render-presets.js": "8e6afc133853",
     "js\\kit\\render-budget.js": "8a9c44ea3077",
     "js\\kit\\controller.js": "8e00b1675364",
-    "js\\kit\\ui.js": "108095c454c8",
+    "js\\kit\\ui.js": "d0bb515125fe",
     "js\\kit\\toast-lane.js": "39a1d4da3604",
     "js\\kit\\gf-test.js": "c3a2410e057c",
     "js\\kit\\hud-slots.js": "54a037353642",
@@ -300,7 +300,7 @@
     "js\\kit\\panel-fit.js": "709c3f81ca41",
     "js\\kit\\reads-tab.js": "69714d3733a8",
     "js\\kit\\dot-post.js": "12fba8f01fc8",
-    "js\\kit\\phone-play.js": "0c7040d1d38c",
+    "js\\kit\\phone-play.js": "57d18dc7148e",
     "js\\kit\\dot-world.js": "5fee41050555",
     "tools/dot-scene.mjs": "ca5eb9b31cfe",
     "tools/frame-flicker.mjs": "ce7b9b4c2524",

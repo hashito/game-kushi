@@ -367,7 +367,7 @@ export function installFuda(ext, G) {
       }
     }
     let flareK = 1; if (G.flare && G.flare.t > 0) { G.flare.t -= dt; glowAt = G.flare.at; flareK = 1.8 * Math.min(1, G.flare.t / 1.5); }   // 2.7.0: the ember flares when the comb goes in
-    if (G.pressLight) { if (glowAt) { G.pressLight.position.set(glowAt.x, glowAt.y + 0.1, glowAt.z); G.pressLight.intensity = (1.4 + Math.sin(performance.now() / 70) * 0.4) * flareK; } else G.pressLight.intensity = 0; }
+    if (G.pressLight) { if (glowAt) { G.pressLight.position.set(glowAt.x, glowAt.y + 0.1, glowAt.z); G.pressLight.intensity = (2.6 + Math.sin(performance.now() / 70) * 0.6) * flareK; } else G.pressLight.intensity = 0; }
     // 2.4.0: a charm still on its door or lid (one of the house's own) chars the same way while she presses it with her comb in your hand
     const cid = G.charmPress;
     if (cid && !G.peeled.includes(cid)) {
@@ -413,7 +413,7 @@ export function installFuda(ext, G) {
     chip = document.createElement('div'); chip.id = 'kc-fuda'; chip.className = 'kc-fuda'; chip.hidden = true;
     (document.getElementById('hud') || document.body).appendChild(chip);
     ctx.registerHudPart && ctx.registerHudPart('kc-fuda', { slot: 'tr', order: 30 });
-    G.pressLight = new THREE.PointLight(0xff6a20, 0, 2.6, 1.8); G.pressLight.name = 'kc-press-glow'; ctx.scene.add(G.pressLight);   // made here, always there (the light count never changes in play)
+    G.pressLight = new THREE.PointLight(0xff6a20, 0, 5.0, 1.4); G.pressLight.name = 'kc-press-glow'; ctx.scene.add(G.pressLight);   // made here, always there (the light count never changes in play)
     ctx.systems.push({ id: 'kushi-fuda', def: { update: (dt, c2, active) => update(dt, active) }, inst: null });
     G.showFuda(); G.sealRefresh();
   });

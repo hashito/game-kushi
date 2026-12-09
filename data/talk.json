@@ -847,14 +847,6 @@
       "voice": "assets/voice/think_urge-3.mp3"
     }
   ],
-  "safe_call": [
-    {
-      "who": "ハル",
-      "text": "格子の前から、動くな。札の輪の内なら、あれは入れん。",
-      "id": "safe_call-1",
-      "voice": "assets/voice/safe_call-1.mp3"
-    }
-  ],
   "safe": [
     {
       "who": "私",

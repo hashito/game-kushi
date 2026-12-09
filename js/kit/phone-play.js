@@ -1,4 +1,4 @@
-/* game-kit 2007485a: js/phone-play.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 8f985643: js/phone-play.js — edit in game-kit and run tools/kit-sync.js */
 // Phone play (standard 1.21.0, 札の家 ドット版 一人称, the user's phone play 2026-11-21:
 // 「携帯で行う場合は横でのプレイを推奨にしたほうが良い」「メッセージや通知で領域を使いすぎているのでタスクなどは携帯の場合は常時表示をやめたほうが良い」
 // 「可能なら携帯の場合に全画面表示できると良い」).
@@ -41,7 +41,7 @@ body.gf-phone.gf-saying #gf-goal-chip,body.gf-phone.gf-saying:not(.gf-goal-open)
 body.gf-phone.gf-saying #t-right #prompt,body.gf-phone.gf-hinting #t-right #prompt{display:none!important}   /* 1.26.5: a hidden prompt in the button column takes no room (八尺 P31: the column's box under the thought line at 390x844) */
 body.gf-phone.gf-hinting:not(.gf-goal-open) #hud-left{display:none!important}
 body.gf-phone.gf-hinting #prompt{visibility:hidden!important}
-body.gf-phone .tl-lane>.tl-item:not(.tl-read):not(.tl-lookcard){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:2.9em;font-size:14px}
+body.gf-phone .tl-lane>.tl-item:not(.tl-read):not(.tl-lookcard){white-space:normal;overflow:hidden;max-height:2.9em;line-height:1.4;font-size:14px}   /* 1.48.7 (札の家 2.7.0): two lines, not one cut with …: 「渡すか、返すか」 lost its second half */
 body.gf-phone .tl-lane>.tl-item:not(.tl-read):not(.tl-lookcard) .tl-body{overflow:hidden;text-overflow:ellipsis}
 body.gf-phone .tl-lane>.tl-item:not(.tl-read):not(.tl-lookcard) .tl-body>small{display:inline;margin-right:.6em}
 /* 1.26.2: the lane keeps clear of the 目的 chip through hud-slots.js (the chip is one of the top stacks there); the old margins here moved the placed lane a second time, onto the top-right HUD (第零処理区: compass over 体力 at 390x844) */
@@ -49,7 +49,7 @@ body.gf-phone .tl-lane>.tl-item:not(.tl-read):not(.tl-lookcard) .tl-body>small{d
 body.gf-phone .gf-ch.gf-ch-badged{display:none!important}
 body.gf-phone .gf-ch{font-size:14px;padding:6px 10px;gap:8px}
 body.gf-phone .gf-ch .gf-ch-t span,body.gf-phone .gf-ch .gf-ch-more{display:none}
-body.gf-phone .gf-ch .gf-ch-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.gf-phone .gf-ch .gf-ch-t b{font-size:14px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 body.gf-phone .gf-ch button{min-height:36px}
 body.gf-phone #t-buttons [data-k].gf-ch-lit{position:relative;overflow:visible}
 body.gf-phone #t-buttons [data-k].gf-ch-lit::before{content:attr(data-gf-hint);position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);padding:2px 6px;font-size:12px;line-height:1.4;white-space:nowrap;background:var(--gf-accent,#e0a040);color:#120d09;pointer-events:none}

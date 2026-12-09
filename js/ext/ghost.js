@@ -13,7 +13,7 @@ import { buildChigusa } from './people.js';
 import { EDGES, edgeStrength, edgeCharms, weakest } from './roads.js';
 export { EDGES, edgeStrength, weakest };
 
-export const SPEED = { pace: 0.7, flue: 0.9, room: 1.1, hunt: 1.65, follow: 1.8, calm: 0.8 };
+export const SPEED = { pace: 0.7, flue: 0.9, room: 1.1, hunt: 1.65, follow: 3.3, followWalk: 1.9,   /* 2.7.0 (director panel: she was far behind, never seen): close behind a straight run (3.8); a charm on a door buys distance */ calm: 0.8 };
 // the roads (EDGES) and the weakest-road search live in roads.js (pure, tested)
 
 export function installGhost(ext, G) {
@@ -97,7 +97,8 @@ export function installGhost(ext, G) {
     if (H.mode === 'follow' && H.wait <= 0 && H.rise <= 0 && H.fade <= 0) {
       // along the way you ran: the trail's points one after another, then straight at you once she is on your last point
       const T0 = G.trail || [];
-      let step = SPEED.follow * (ctx.calm ? SPEED.calm : 1) * dt;
+      // 2.7.0: a phone's stick walks (2.2 m/s, no run): she stays under it there; with a run (3.8) she is close behind
+      let step = (ctx.isTouch ? SPEED.followWalk : SPEED.follow) * (ctx.calm ? SPEED.calm : 1) * dt;
       // 2.4.0 (#10): a charm put back on a door behind you holds her there until it chars off (9 s a charm upstairs)
       const nextP = H.trailI < T0.length ? T0[H.trailI] : { x: ctx.camera.position.x, z: ctx.camera.position.z };
       for (const S of G.seals.values()) {

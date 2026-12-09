@@ -1,4 +1,4 @@
-/* game-kit f5f574e8: js/ui.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 8f985643: js/ui.js — edit in game-kit and run tools/kit-sync.js */
 // Windows and short messages over a first-person game (style: css/kit.css). From ひだまり薬局 js/ui.js.
 // One window at a time; while one is open the controller should not move (pass `isBlocked: () => !!ui.open`).
 //
@@ -47,7 +47,7 @@ export function keyText(text, input = 'mouse') {
   const t = String(text);
   if (input === 'pad') return t.replace(/\[E\]/g, '[A]');
   if (input !== 'touch') return t;
-  return t.replace(/ ?[［\[]E[］\]] ?/g, 'タップ').replace(/（\[?[FCQRG]\]?）/g, '').replace(/（Shift）/g, '')   /* 1.48.4 (札の家 2.7.0): ［E］ full width, （[F]）, （Shift） too */.replace(/（Tab）/g, '（右上のメニュー）').replace(/Tab（手帳）か M/g, '右上のメニュー').replace(/Tab で手帳、M で地図を開ける/g, '右上のメニューで手帳と地図を開ける');
+  return t.replace(/ ?[［\[]E[］\]] ?/g, 'タップ').replace(/（\[?[FCQRG]\]?）/g, '').replace(/（[^（）]*\[[FCQRG]\][^（）]*）/g, '')   /* 1.48.7: （灯す・消す：[F]） */.replace(/（Shift）/g, '')   /* 1.48.4 (札の家 2.7.0): ［E］ full width, （[F]）, （Shift） too */.replace(/（Tab）/g, '（右上のメニュー）').replace(/Tab（手帳）か M/g, '右上のメニュー').replace(/Tab で手帳、M で地図を開ける/g, '右上のメニューで手帳と地図を開ける');
 }
 
 export class SayLine {
