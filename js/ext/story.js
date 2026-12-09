@@ -525,7 +525,7 @@ export function installStory(ext, G) {
   const noise = (name, pos, n) => ctx.audio && ctx.audio.noise && ctx.audio.noise(name, { pos, n });
   function voice(key) { const L = (ctx.data.talk[key] || [])[0]; if (!L) return; if (L.voice && ctx.voiceLine) ctx.voiceLine(L.voice); ctx.ui.say(`<span class="who">女の声</span>「${L.text}」`, 3); }
 
-  installAsides(ext, G, { W, active: () => !!ctx && !done('T_BOX') && !(G.gh && ['hunt', 'follow', 'flue'].includes(G.gh.mode)) });
+  installAsides(ext, G, { W, active: () => !!ctx && !done('T_BOX') && !(document.body.classList.contains('gf-phone') && ctx.target && ctx.target.kind !== 'thing') && !(G.gh && ['hunt', 'follow', 'flue'].includes(G.gh.mode)) });
 
   ext.registerPersist('story', {
     serialize: () => ({ ev: G.ev, candleOut: !!G.candleOut, flueSnap, huntSnap }),
