@@ -108,11 +108,18 @@ export function installStory(ext, G) {
   async function safeBeat() {
     ctx.completeTask('T_ESCAPE'); ctx.checkpoint = null; hatchSpot();   // the hatch's seal spot back over the ladder (T_SEAL waits)
     ctx.hush();   // the run's 「止まるな」 lines go: she stopped at the ring
-    // 2.7.0 (director panel: she vanished off-screen): she stops at the threshold, the eyes go to her, she stands a moment, then goes
-    G.ghostFade(1.6); if (G.gh) G.turnTo = { x: G.gh.x, y: ctx.world.floorY(1) + 1.3, z: G.gh.z, t: 1.0 };
-    ctx.sound('noise', 'thud');
-    later(() => talk('safe', '帳場の格子'), 2600);
+    // 2.7.0 (director panel: she vanished off-screen, far behind): she comes on (no catch now) to the ring's edge near you, stops there, the eyes
+    // go to her, she stands a moment and goes; then ハル speaks (update(): G.safeWait). Not more than 7 s of waiting
+    G.gh.onCatch = null; G.safeWait = { t: 0 };
+    { const L = (ctx.data.talk.safe_call || [])[0]; if (L) { if (L.voice && ctx.voiceLine) ctx.voiceLine(L.voice, null, { prio: 'story' }); ctx.ui.say(`<span class="who">ハル</span>${L.text}`, 5); } }
     ctx.save();
+  }
+  function safeStop() {
+    const W0 = G.safeWait; if (!W0) return; G.safeWait = null;
+    const c = cam(), d = Math.hypot(G.gh.x - c.x, G.gh.z - c.z);
+    G.ghostFade(1.6); if (d < 6.5) G.turnTo = { x: G.gh.x, y: ctx.world.floorY(1) + 1.3, z: G.gh.z, t: 1.0 };
+    ctx.sound('noise', 'thud');
+    later(() => talk('safe', '帳場の格子'), 3000);
   }
   const lureSpot = () => ({ room: 'IBUSHI', x: (G.lureAt || { x: 9.3 }).x - 0.7, z: (G.lureAt || { z: -9 }).z });
   /** the flue phase did not end (a catch, a reload): the flue charm back on, the door seal off, she back in 奥の室 */
@@ -260,12 +267,13 @@ export function installStory(ext, G) {
   });
   ext.on('kushi:paste', ({ id, n }) => {
     // 2.5.0 #3 「２枚とか３枚で塞いだり」: a wide mouth says what one charm does there, and when it holds
-    if (G.sealNeed && G.sealNeed(id) > 1) { const need = G.sealNeed(id); const hold = { still: () => !done('T_BOX') }; if (n < need && !flag('wide_half')) { setFlag('wide_half'); say('wide_half', 6, hold); } else if (n === need && !flag('wide_full')) { setFlag('wide_full'); say('wide_full', 5); } }
+    { const S = G.seals.get(id); if (S && S.def.lid) setFlag('lid_pasted'); }   // 2.7.0: 「蓋を閉めた。…札を貼っておかないと」 is old news once a charm is on a lid
+    if (G.sealNeed && G.sealNeed(id) > 1) { const need = G.sealNeed(id); const hold = { still: () => !done('T_FLUE2') }; if (n < need && !flag('wide_half')) { setFlag('wide_half'); say('wide_half', 6, hold); } else if (n === need && !flag('wide_full')) { setFlag('wide_full'); say('wide_full', 5); } }
     if (id === 'K_NAKA' && done('T_PEEL1') && !done('T_PASTE1') && !flag('naka_paste')) { setFlag('naka_paste'); later(() => talk('paste1', '帳場の声'), 300); return; }
     if (id === 'K_IBU' && G.gh && G.gh.mode === 'flue') setFlag('ibu_paste');   // 2.7.0: the T_TRAP step 「[E] で札を貼る」 is done by the paste itself
     flueCheck();
   });
-  ext.on('kushi:lid', ({ id }) => { if (!flag('lid_said')) { setFlag('lid_said'); say('lid_close', 5, { still: () => !done('T_BOX') }); } flueCheck(); });
+  ext.on('kushi:lid', ({ id }) => { if (!flag('lid_said')) { setFlag('lid_said'); say('lid_close', 5, { still: () => !done('T_FLUE2') && !flag('lid_pasted') }); } flueCheck(); });
   // 2.4.0 #9: T_FLUE2 is done when every road from 燻しの間 to 奥の室 holds at least one charm (ghost.js weakest)
   const routeHeld = () => G.weakest && G.weakest('IBUSHI', 'OKUMURO').strength >= 1 && G.weakest('IBUSHI', 'DORO').strength >= 1;
   const OPEN_WORD = { e_f_oku: 'box_open_oku', e_f_ita: 'box_open_ita', e_f_kame: 'box_open_kame', e_koshi: 'box_open_koshi', e_ita: 'box_open_ita', e_kame: 'box_open_kame', e_f_nema: 'box_open_nema', e_nema: 'box_open_nema' };
@@ -474,6 +482,7 @@ export function installStory(ext, G) {
     // a short look toward a scene (2.5.0 #5: the burning charms on the lattice), eased; the player's own look takes over after it
     if (G.turnTo && ctx.fp) { const T0 = G.turnTo, p = ctx.camera.position; T0.t -= dt; const want = Math.atan2(-(T0.x - p.x), -(T0.z - p.z)); let d = want - ctx.fp.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); const k = Math.min(1, dt * 4); ctx.fp.yaw += d * k; const wp = Math.atan2(T0.y - p.y, Math.hypot(T0.x - p.x, T0.z - p.z)); ctx.fp.pitch += (wp - ctx.fp.pitch) * k; if (T0.t <= 0) G.turnTo = null; }
     if (!active) return;
+    if (G.safeWait) { G.safeWait.t += dt; const p0 = cam(); if (G.gh.mode === 'off' || G.gh.room === 'MISE' || Math.hypot(G.gh.x - p0.x, G.gh.z - p0.z) < 3.4 || G.safeWait.t > 7) safeStop(); }
     const c = cam(), room = ctx.state.room;
     // the phone rings until it is answered: the bell of a black phone, from the phone (2.0, #5)
     // 2.4.0 #4 「電話をもっと大きな音で（驚かせたい）」: the first ring is sudden and loud through the house, with a start (stinger, a jolt)

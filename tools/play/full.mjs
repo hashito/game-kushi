@@ -130,6 +130,7 @@ export default async (api) => {
   // 2.2: the thing follows up the ladder - run through the house to 店の間 (the 帳場 threshold), then back to the hatch to seal it
   await shot('chase-up'); await H.route([[5.3, 4.0], [5.3, 5.75], [5.3, 7.4], [5.3, 12.0], [5.3, 14.0], [3.9, 19.0], [3.9, 21.0], [4.6, 22.6]], { run: true });
   for (let i = 0; i < 30 && !(await G('g.state.tasks.includes("T_ESCAPE")')); i++) await sleep(300);
+  await sleep(900); log('  she', await G('({ mode: kc.gh.mode, x: +kc.gh.x.toFixed(2), z: +kc.gh.z.toFixed(2), room: kc.gh.room, vis: kc.chigusa.root.visible, mask: kc.chigusa.body && kc.chigusa.body.layers ? kc.chigusa.body.layers.mask : null, cam: [+g.camera.position.x.toFixed(2), +g.camera.position.z.toFixed(2)] })'));
   await shot('safe'); log('dead?', await G('({ room: g.state.room, deaths: g.state.deaths })'));
   await H.idle(); await must('T_ESCAPE'); await H.idle();
   await H.route([[3.9, 21.0], [3.9, 19.0], [5.3, 14.0], [5.3, 12.0], [5.3, 7.4], [5.3, 5.75], [5.3, 4.0], [6.6, 1.0]]); await shot('seal-bar');
@@ -160,4 +161,15 @@ export default async (api) => {
   await sleep(8000); log('  roll', await G(`document.querySelectorAll('#gf-ending .gf-ending-roll').length`));
   for (let i = 0; i < 6; i++) { const more = await G(`(() => { const el = document.getElementById('gf-ending'); if (!el) return false; const y0 = el.scrollTop; el.scrollTop += el.clientHeight * 0.8; return el.scrollTop > y0; })()`); await sleep(900); await shot(`ending-${i + 1}`); if (!more) break; }
   await st('end'); log('ending', await G('g.state.ended && (g.state.endingId || g.state.ending || true)'), await G('g.state.flags.filter((f) => /^end_/.test(f))'));
+
+  // 2.7.0: the kamishibai skipped to the ending card; it has 「櫛を持ち帰った所から」 and the hints of the endings not seen; that button goes back to the comb in hand, nothing decided
+  await G(`([...document.querySelectorAll('button, a')].filter((b) => b.offsetParent && /最後まで飛ばす/.test(b.textContent)).forEach((b) => b.click()), 1)`); await sleep(1500);
+  for (let i = 0; i < 12; i++) { const n = await G(`[...document.querySelectorAll('button')].filter((b) => b.offsetParent && /^(つぎへ|おわり|おわる|閉じる)$/.test(b.textContent.trim())).length`); if (!n) break; await G(`([...document.querySelectorAll('button')].filter((b) => b.offsetParent && /^(つぎへ|おわり|おわる|閉じる)$/.test(b.textContent.trim())).forEach((b) => b.click()), 1)`); await sleep(700); }
+  await sleep(1500); await shot('ending-card');
+  const card = await G(`({ buttons: [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => b.textContent.trim()), hint: (document.body.innerText.match(/(まだ見ていない結末の手がかり|すべての結末を見た)[^。]*。?/) || [''])[0] })`); log('  card', JSON.stringify(card));
+  if (!card.buttons.some((t) => /櫛を持ち帰った所から/.test(t))) throw new Error('ERROR no replay button on the ending card');
+  await G(`([...document.querySelectorAll('button')].filter((b) => b.offsetParent && /櫛を持ち帰った所から/.test(b.textContent)).forEach((b) => b.click()), 1)`);
+  await sleep(3000); await p.waitFor("document.getElementById('continue-btn') && !document.getElementById('start-btn').disabled", 120000); await G(`(document.getElementById('continue-btn').click(), 1)`); await sleep(3000); await H.idle();
+  const back = await G('({ seal: g.state.tasks.includes("T_SEAL"), end: g.state.tasks.includes("T_END"), decide: g.state.tasks.includes("T_DECIDE"), comb: g.state.inv.includes("COMB"), room: g.state.room, ended: !!g.state.ended })'); log('  replay', JSON.stringify(back)); await shot('replay-point');
+  if (!back.seal || back.end || back.decide || !back.comb || back.ended) throw new Error('ERROR the replay point is not the comb in hand');
 };
