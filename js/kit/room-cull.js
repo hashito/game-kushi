@@ -1,4 +1,4 @@
-/* game-kit 308d2b63: js/room-cull.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit b01abcfd: js/room-cull.js — edit in game-kit and run tools/kit-sync.js */
 // Rooms you cannot see are not drawn (standard 1.46.8, from 鏡屋 ドット版: 890 draw calls a frame in a closed living room, 12-20 ms of CPU, all
 // but ~150 of them behind walls; the frustum test alone keeps every room in the view direction). For a house of rooms and doors (world-from-plan).
 //
@@ -42,10 +42,11 @@ export function installRoomCull(ctx, o = {}) {
       if (!n.geometry.boundingBox) n.geometry.computeBoundingBox();
       box.copy(n.geometry.boundingBox).applyMatrix4(n.matrixWorld);
       const at = roomsOfBox(box, rooms, o.wall);
-      if (at.length) list.push({ m: n, at, p: n.position.clone(), auto: n.matrixAutoUpdate, off: false });
+      if (at.length) list.push({ m: n, at, p: n.position.clone(), w: new THREE.Vector3().setFromMatrixPosition(n.matrixWorld), auto: n.matrixAutoUpdate, off: false });
     }
     for (const c of n.children) walk(c);
   })(ctx.scene);
+  const wp = new THREE.Vector3();
   const clear = new Set(o.clear || []), until = new Map(); let key = '', all = false, set = null, turn = 0, T = 0;
   const doorOpen = (d) => { const w = world.doors && world.doors.get(d.id); return d.look === 'none' || d.open === true || !w || clear.has(d.id) ? true : !!w.isOpen; };
   const show = (e, on) => { if (e.off === !on) return; e.off = !on; e.m.layers.mask = on ? 1 : 0; e.m.matrixAutoUpdate = on ? e.auto : false; };   // its own matrix rests too (1,400 of them a frame)
@@ -56,7 +57,7 @@ export function installRoomCull(ctx, o = {}) {
     const k = all || !known ? '*' : `${room}|${links.map((l) => (l.open ? 1 : 0)).join('')}`;
     if (k !== key) { key = k; set = k === '*' ? null : roomsInSight(room, links, depth); for (const e of list) show(e, !set || e.at.some((r) => set.has(r))); }
     // a few of the hidden ones a frame: has the game moved it? (a thing carried, pushed, dropped somewhere else)
-    for (let i = 0; i < 24 && list.length; i++) { turn = (turn + 1) % list.length; const e = list[turn]; if (!e.off) continue; if (e.m.position.distanceToSquared(e.p) > 1e-4) { show(e, true); list.splice(turn, 1); } }
+    for (let i = 0; i < 24 && list.length; i++) { turn = (turn + 1) % list.length; const e = list[turn]; if (!e.off) continue; if (e.m.position.distanceToSquared(e.p) > 1e-4 || wp.setFromMatrixPosition(e.m.matrixWorld).distanceToSquared(e.w) > 1e-4) { show(e, true); list.splice(turn, 1); }   /* 1.48.6 (札の家 2.7.0): also a mesh whose parent moved (a figure walking room to room: its meshes keep their own position) */ }
   }
   const api = ctx.roomCull = { update, sees: (id) => !set || !id || set.has(id), off: (on = true) => { all = !!on; update(0); }, snapshot: () => ({ room: ctx.state.room, rooms: set ? [...set] : null, meshes: list.length, culled: list.filter((e) => e.off).length }), list };
   (ctx.systems || []).push({ id: 'room-cull', def: { update: (dt) => update(dt) }, inst: null });

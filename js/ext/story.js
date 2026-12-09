@@ -153,7 +153,7 @@ export function installStory(ext, G) {
     if (!ctx.testScene) placeGhost();
     // 2.7.0 (weight): rooms behind shut doors, and the house above while you are underground, are not drawn (kit 1.46.8 room-cull;
     // up to ~5,900 draw calls a frame before). Not in the top view (/dot): it sees the rooms round you over their walls
-    if (!/\/dot\//.test(location.pathname) && !ctx.roomCull) installRoomCull(ctx, { depth: 3 });
+    if (!/\/dot\//.test(location.pathname) && !ctx.roomCull) installRoomCull(ctx, { depth: 3, skip: (m) => { for (let n = m; n; n = n.parent) if (G.chigusa && n === G.chigusa.root) return true; return false; } });   // 千草さん walks from room to room: never culled with the room she stood in
     if (resume || scene || ctx.testScene) return;
     talk('opening', 'はじまり').then(() => { say('start', 6); if (ctx.mapTip) ctx.mapTip(); });
   });

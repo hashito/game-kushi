@@ -118,12 +118,17 @@
                 "room",
                 "look",
                 "item",
-                "task"
+                "task",
+                "flag"
               ],
               "description": "when the step counts as done by itself: the player is in the task room | looks at the emphasised object | has picked up the emphasised item (item:ID) | the task is done. Without it the player taps next"
             },
             "body": {
               "type": "string"
+            },
+            "flag": {
+              "type": "string",
+              "description": "1.48.5: the flag a done: flag step waits for (the game sets it when the act itself happened)"
             }
           }
         }

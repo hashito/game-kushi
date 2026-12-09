@@ -55,7 +55,8 @@
       "who": "ハル",
       "where": "帳場の格子の奥",
       "text": "この家のいちばん奥、作業場の床の揚げ戸（床にはめた戸）から、地下の室（むろ）へ降りる。地下のいちばん奥の部屋、奥の室の棚に、櫛がある。それを持って来い。",
-      "id": "choba1-3"
+      "id": "choba1-3",
+      "voice": "assets/voice/choba1-3.mp3"
     },
     {
       "who": "私",
@@ -237,13 +238,15 @@
       "who": "ハル",
       "where": "帳場の格子の奥",
       "text": "じゃから、生きとるあんたに頼んどる。櫛を持って来い。",
-      "id": "haru_dead-5"
+      "id": "haru_dead-5",
+      "voice": "assets/voice/haru_dead-5.mp3"
     },
     {
       "who": "ハル",
       "text": "あの櫛は、わしが火鉢にくべる。燃えてしまえば、あの女も、この家から離れる。",
       "id": "haru_dead-9",
-      "where": "帳場の格子の奥"
+      "where": "帳場の格子の奥",
+      "voice": "assets/voice/haru_dead-9.mp3"
     },
     {
       "who": "私",
@@ -255,23 +258,27 @@
       "who": "ハル",
       "text": "野口が来ても、戸は開かん。わしが押さえとる。",
       "id": "haru_dead-10",
-      "where": "帳場の格子の奥"
+      "where": "帳場の格子の奥",
+      "voice": "assets/voice/haru_dead-10.mp3"
     },
     {
       "who": "ハル",
       "where": "帳場の格子の奥",
       "text": "……櫛を持って来い。そうしたら、開けてやる。",
-      "id": "haru_dead-7"
+      "id": "haru_dead-7",
+      "voice": "assets/voice/haru_dead-7.mp3"
     },
     {
       "who": "私",
       "text": "待っても、戸は開かない。開けられるのは、ハルさんだけだ。",
-      "id": "haru_dead-8"
+      "id": "haru_dead-8",
+      "voice": "assets/voice/haru_dead-8.mp3"
     },
     {
       "who": "私",
       "text": "……奥へ行くしかない。揚げ戸の上の石臼は、作業場の東の壁ぎわにあった鉄の梃子（てこ）でどかせる。",
-      "id": "haru_dead-11"
+      "id": "haru_dead-11",
+      "voice": "assets/voice/haru_dead-11.mp3"
     }
   ],
   "hatch_done": [
@@ -351,17 +358,20 @@
     {
       "who": "私",
       "text": "指の骨は、棚の箱のほうへ伸びている。",
-      "id": "okumuro-4"
+      "id": "okumuro-4",
+      "voice": "assets/voice/okumuro-4.mp3"
     },
     {
       "who": "私",
       "text": "東の壁に、黒い煙道の口。木の蓋が外れて、壁に立てかけてある。",
-      "id": "okumuro-5"
+      "id": "okumuro-5",
+      "voice": "assets/voice/okumuro-5.mp3"
     },
     {
       "who": "私",
       "text": "櫛を取れば、千草さんは取り返しに来る。蓋を閉めて、広い口に札を二枚、並べて貼っておこう。",
-      "id": "okumuro-6"
+      "id": "okumuro-6",
+      "voice": "assets/voice/okumuro-6.mp3"
     }
   ],
   "rise": [
@@ -410,22 +420,26 @@
       "who": "ハル",
       "where": "帳場の方から",
       "text": "持って来たな。早う、こっちへ。火鉢は、もう熾（おこ）してある。",
-      "id": "seal_done-3"
+      "id": "seal_done-3",
+      "voice": "assets/voice/seal_done-3.mp3"
     },
     {
       "who": "私",
       "text": "渡せば、櫛は燃やされる。",
-      "id": "seal_done-4"
+      "id": "seal_done-4",
+      "voice": "assets/voice/seal_done-4.mp3"
     },
     {
       "who": "私",
       "text": "返すなら、揚げ戸の下の千草さんにだ。",
-      "id": "seal_done-5"
+      "id": "seal_done-5",
+      "voice": "assets/voice/seal_done-5.mp3"
     },
     {
       "who": "私",
       "text": "どちらにするか、先に作業台で、集めた物を並べて確かめよう。",
-      "id": "seal_done-6"
+      "id": "seal_done-6",
+      "voice": "assets/voice/seal_done-6.mp3"
     }
   ],
   "think_done": [
@@ -513,19 +527,22 @@
       "who": "千草",
       "where": "揚げ戸の下",
       "text": "……ずっと、上の足音を待っていたの。",
-      "id": "return-4"
+      "id": "return-4",
+      "voice": "assets/voice/return-4.mp3"
     },
     {
       "who": "千草",
       "where": "揚げ戸の下",
       "text": "やっと、手に戻った。",
-      "id": "return-5"
+      "id": "return-5",
+      "voice": "assets/voice/return-5.mp3"
     },
     {
       "who": "千草",
       "text": "見つけてくれて、ありがとう。下で、眠ります。",
       "id": "return-7",
-      "where": "揚げ戸の下"
+      "where": "揚げ戸の下",
+      "voice": "assets/voice/return-7.mp3"
     },
     {
       "who": "私",
@@ -545,31 +562,36 @@
     {
       "who": "私",
       "text": "はい。千草さんは、地下の奥の室にいました。……揚げ戸の札は、あなたが貼ったんですね。",
-      "id": "last-2"
+      "id": "last-2",
+      "voice": "assets/voice/last-2.mp3"
     },
     {
       "who": "ハル",
       "where": "帳場の格子の奥",
       "text": "……清次が死んで、櫛のせいじゃと思うた。",
-      "id": "last-3"
+      "id": "last-3",
+      "voice": "assets/voice/last-3.mp3"
     },
     {
       "who": "ハル",
       "where": "帳場の格子の奥",
       "text": "あの日、揚げ戸に札を貼った。臼ものせた。",
-      "id": "last-4"
+      "id": "last-4",
+      "voice": "assets/voice/last-4.mp3"
     },
     {
       "who": "ハル",
       "text": "それから毎晩、下から、髪をすく音がした。",
       "id": "last-5",
-      "where": "帳場の格子の奥"
+      "where": "帳場の格子の奥",
+      "voice": "assets/voice/last-5.mp3"
     },
     {
       "who": "ハル",
       "text": "……わしは、札を貼り続けた。",
       "id": "last-6",
-      "where": "帳場の格子の奥"
+      "where": "帳場の格子の奥",
+      "voice": "assets/voice/last-6.mp3"
     }
   ],
   "end_keep": [
@@ -679,7 +701,8 @@
     {
       "who": "私",
       "text": "そして、最後に一行。「あの子は、清次の挽いた櫛のある所へ来る」。……あの子。誰のことだろう。",
-      "id": "hikae-4"
+      "id": "hikae-4",
+      "voice": "assets/voice/hikae-4.mp3"
     }
   ],
   "koshi": [
@@ -699,7 +722,8 @@
     {
       "who": "私",
       "text": "格子の古い札が、一枚ずつ燃え上がって灰になった。真ん中の蝋の札だけが煙を上げて残り、女の人が押し返された。……札は本当に、あれを止める。",
-      "id": "koshi-3"
+      "id": "koshi-3",
+      "voice": "assets/voice/koshi-3.mp3"
     },
     {
       "who": "私",
@@ -710,17 +734,20 @@
     {
       "who": "私",
       "text": "控えに書いてあった。「あの子は、清次の挽いた櫛のある所へ来る」。……あの人が、「あの子」なのか。",
-      "id": "koshi-5"
+      "id": "koshi-5",
+      "voice": "assets/voice/koshi-5.mp3"
     },
     {
       "who": "私",
       "text": "燻しの間と奥の室は、煙道でつながっている。",
-      "id": "koshi-9"
+      "id": "koshi-9",
+      "voice": "assets/voice/koshi-9.mp3"
     },
     {
       "who": "私",
       "text": "作業場の、清次さんの作りかけの櫛。あれを燻しの間に置いて、煙道の札をはがせば、あの人は櫛のほうへ行く。",
-      "id": "koshi-6"
+      "id": "koshi-6",
+      "voice": "assets/voice/koshi-6.mp3"
     },
     {
       "who": "私",
@@ -745,7 +772,8 @@
     {
       "who": "私",
       "text": "北の壁の煙道の口に、札が一枚。これをはがせば、あの人が来る。",
-      "id": "lure_done-2"
+      "id": "lure_done-2",
+      "voice": "assets/voice/lure_done-2.mp3"
     },
     {
       "who": "私",
@@ -758,7 +786,8 @@
     {
       "who": "私",
       "text": "戸の向こうで、鈴が鳴った。……あの人が、煙道から出てきた。",
-      "id": "trap-1"
+      "id": "trap-1",
+      "voice": "assets/voice/trap-1.mp3"
     },
     {
       "who": "私",
@@ -783,7 +812,8 @@
     {
       "who": "私",
       "text": "あの人が燻しの間で櫛を抱いているうちに、奥の棚の櫛を取る。それを帳場へ持って行けば、ハルさんは表の戸を開けると言った。",
-      "id": "koshi_open-2"
+      "id": "koshi_open-2",
+      "voice": "assets/voice/koshi_open-2.mp3"
     }
   ],
   "flue2_done": [
@@ -897,13 +927,15 @@
     {
       "who": "私",
       "text": "寝間の煙道の蓋の裏に、千草さんの書きかけが挟まっていました。「お義母さんの髪を、また、とかしてあげたい」。",
-      "id": "free_note-1"
+      "id": "free_note-1",
+      "voice": "assets/voice/free_note-1.mp3"
     },
     {
       "who": "ハル",
       "text": "……あの子が、そう書いたんか。",
       "id": "free_note-2",
-      "where": "帳場の格子の奥"
+      "where": "帳場の格子の奥",
+      "voice": "assets/voice/free_note-2.mp3"
     }
   ]
 }

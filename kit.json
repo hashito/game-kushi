@@ -1,5 +1,5 @@
 {
-  "kit": "308d2b63",
+  "kit": "b01abcfd",
   "dest": "js/kit",
   "modules": [
     "game-core",
@@ -257,7 +257,7 @@
     "schema/plan.schema.json": "02215211c2ce",
     "schema/release-notes.schema.json": "4097758c9ec4",
     "schema/stages.schema.json": "1c343e9e4f9f",
-    "schema/tasks.schema.json": "796581fc4d0a",
+    "schema/tasks.schema.json": "83660600e1fe",
     "schema/terminals.schema.json": "d925c34908f1",
     "schema/things.schema.json": "8758a52e26d8",
     "tools/serve.js": "383ea74a3e8f",
@@ -325,7 +325,7 @@
     "tools/page-head.cjs": "86cd8bc11c04",
     "tools/text-fit.mjs": "daa937fcaa78",
     "tools/ladder-aim.mjs": "c4fe1a7efb60",
-    "js\\kit\\room-cull.js": "fccaec62cd3e",
+    "js\\kit\\room-cull.js": "86180341756f",
     "tools/check-room-cull.mjs": "bc01eca6e03d"
   },
   "textures": [
