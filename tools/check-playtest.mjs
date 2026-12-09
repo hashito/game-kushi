@@ -9,7 +9,7 @@
 //   P3  a corridor narrowed below 1.2 m, or by more than 30 %, by furniture or a hiding place, away from its ends (#14)
 //   P4  a low zone a standing body can walk into (#18)
 //   P5  a person who jumped more than 1.2 m between two frames while visible (a teleport, #13): window.__gfNpcJumps (js/character.js)
-//   P6  an item with no picture; a speaker of the talks with no portrait (#8, #9)
+//   P6  an item with no picture; a thing / document with no picture or a missing file (an error, 水無瀬病院 第 5 回 #3); a speaker of the talks with no portrait (#8, #9)
 //   P7  the death card of each game.json "deaths" reason: it must cover the screen, have its button, and give play back (#23)
 //   P8  a things.json ひとこと that repeats the text (#6)
 //   P9  the menu has 操作方法 (#16)
@@ -77,6 +77,29 @@
 //       two panels overlap (errors), the portrait notice is missing (tools/phone-layout.mjs: 「メッセージや通知で領域を使いすぎている」)
 //   1.36.0 (札の家 play test 2026-11-22): P53 a loud guide mark (over 30 px at 3 m, or nearly opaque: a warning); P54 a closed door or a story
 //   gate a body walks through (an error); P55 an [E] spot with nothing visible within 0.45 m of its centre (a warning)
+//   P69 (1.39.18, 水無瀬病院 2026-11-27 /dot-fps #7) hide in a locker and come out: every other locker / cabinet still at its rest (shut) - leaving
+//   P71 (1.42.0, 出口はこちらです 2026-11-29 #1) a part of a thing standing on furniture that does not touch it: past the edge, or drawn a few cm
+//       over it (a keyboard past a desk's front edge, a cup past a table's edge, a monitor 4 cm over the desk) (tools/rest-check.mjs contactSource) (an error)
+//   P72 (1.42.0, 出口はこちらです 2026-11-29 #2) a wall piece (wall:...) off every wall line of the plan - a cut wall built before its matrix was set
+//       stood at the world origin, in the first opening (tools/rest-check.mjs strayWallSource) (an error)
+//   P74 (1.44.0, 出口はこちらです 2026-11-29 (1.6.0) #2) every monster walks through every doorway (its own look.update) and no part of it under the
+//       lintel reaches the lintel: it ducks or it is short enough (an error; plan.checks.headroomIgnore skips one).
+//   P75 (1.44.0, #6) in a chase the HUD keeps to the minimum: the notices wait (lane.hold), the STEP and control cards hide; they come back after.
+//   P76 (1.45.0, #1 of 1.7.0) frame spikes when a monster comes in or leaves (three times each; every time = error, once = warning).
+//   P77 (1.45.0, #2 of 1.7.0) every mini game frame centred and on the screen at 1280x720 and on the phones (landscape and portrait).
+//   P78 (1.46.0, 1.7.1) right after a retry a monster starts far away and cannot catch you for monsters.json respawnGrace.sec (an error).
+//   P73 (1.42.0, 出口はこちらです 2026-11-29 #4) a line of text past its canvas or past the plate drawn under it (a sign, a tag, a board; the
+//       canvases are hooked before the page loads), or a line of the page past its box (tools/text-fit.mjs) (an error)
+//   P70 (1.41.0, 出口はこちらです 2026-11-28 #10-#12) in a shut locker the eye is inside the locker (not the wall), a step does not walk through the shut
+//       door, [E] opens it and lets you out (an error)
+//   used to open them all (error).
+//   P68 (1.39.18, 水無瀬病院 2026-11-27 /dot-fps #2 「紙芝居で同じ画像が連続」) two cards of one kamishibai in a row with the same picture (error); a
+//       picture repeated further on in the same ending (warning)
+//   P67 (1.39.16, 札の家 2026-11-26 #8 「日記が空中に浮いている場合があります」) a pickup (an item, a document: a diary, a letter) that does
+//       not rest on anything - P47 for the things you pick up, an error whatever checks.rest says (a dot version swaps the furniture under a
+//       paper placed at an explicit "y" for a lower dot part: the letter on 奥の間's chest hung 33 cm in the air on /dot and /dot-fps only)
+//   P66 (1.39.6, 夜勤明けの街 1.6.0) a ladder / flight end picked in under half of the poses around it (under a quarter: an error) (tools/ladder-aim.mjs)
+//   P65 (1.39.6, 夜勤明けの街 D-15) a task with needs and no tasks.json "notYet" (the thing's own reason while a need is open) (a warning)
 //   P64 (1.39.0, 札の家 2.5.0 #7) an ending's kamishibai cards (endings.json pages): picture and voice files exist, words fit a phone card (js/kamishibai.js)
 //   P63 (1.39.0, 札の家 2.5.0 #2) a station that another [E] takes when aimed at from 1.2 / 1.8 m (over a quarter of the poses a warning, over half an error) (tools/station-aim.mjs)
 //   P59 (1.37.8, 札の家 2.4.0) on the shortest route to an end task (the walk out), the guide shows another task (an error) or a task of the branch
@@ -85,10 +108,7 @@
 //   1.38.0 (水無瀬病院 4th play test 2026-11-23; tools/water-edge.mjs): P60 a water surface whose side stands open over a lower or dry floor
 //   (a cut face: 「水の断面が見える」) (an error); P61 a figure reaching through a shut door (「モンスターが扉を少し貫通」) (an error); P62 a
 //   hiding place's look standing in a wall of its room (「ロッカーが壁に埋まっています」) (an error)
-//   P67 (1.39.16, 札の家 2026-11-26 #8 「日記が空中に浮いている場合があります」) a pickup (an item, a document: a diary, a letter) that does
-//       not rest on anything - P47 for the things you pick up, an error whatever checks.rest says (a dot version swaps the furniture under a
-//       paper placed at an explicit "y" for a lower dot part: the letter on 奥の間's chest hung 33 cm in the air on /dot and /dot-fps only)
-// Exit 1 on an error (P67, P54, P4, P7, P9, P19, P24, P25 overlap, P26, P30, P31, P32, P33, P34, P35, P36, P37, P38, P39, P40, P41, P42, P43, P44, P46, P49, P56, P57, P58, P59, P60, P61, P62, P63 (over half), P64, P47 / P48 with checks.rest = "error", P52 over 600 MB) or, with --strict, on a warning. The play scripts of a game check the rest (contact, speed, softlocks).
+// Exit 1 on an error (P54, P4, P7, P9, P19, P24, P25 overlap, P26, P30, P31, P32, P33, P34, P35, P36, P37, P38, P39, P40, P41, P42, P43, P44, P46, P49, P56, P57, P58, P59, P60, P61, P62, P63 (over half), P64, P66 (under a quarter), P67, P68, P69, P70, P71, P72, P73, P74, P75, P76, P77, P78, P47 / P48 with checks.rest = "error", P52 over 600 MB) or, with --strict, on a warning. The play scripts of a game check the rest (contact, speed, softlocks).
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,12 +126,14 @@ import { closeTapSource, mgFitSource, mgStableSource, picFitSource } from './hud
 import { menuPicturesSource, headButtonsSource, pictureRoomSource } from './menu-checks.mjs';
 import { markSightSource } from './mark-sight.mjs';
 import { pickOverlapSource } from './pick-overlap.mjs';
-import { restSource, sizeSource } from './rest-check.mjs';
+import { restSource, sizeSource, contactSource, strayWallSource, headroomSource } from './rest-check.mjs';
+import { canvasHookSource, domSource } from './text-fit.mjs';
 import { cueOrderSource } from './cue-order.mjs';
 import { staleGuideSource } from './stale-guide.mjs';
 import { waterEdgeSource, doorClipSource, hideRoomSource } from './water-edge.mjs';
 import { KS_MAX_CHARS } from '../js/kit/kamishibai.js';
 import { stationAimSource } from './station-aim.mjs';
+import { ladderAimSource } from './ladder-aim.mjs';
 const MARK_MAX = 30;   // P53: the guide mark's height on screen at 3 m, px on a 720 px view (js/guidance.js MARK_MAX_PX)
 // P26: in ctx.readLog order, a 'say' / 'talk' after an 'open' and before its 'close'
 const docOpenSay = (lg) => { let open = 0; for (const k of lg) { if (k === 'open') open++; else if (k === 'close') open = Math.max(0, open - 1); else if ((k === 'say' || k === 'talk') && open) return true; } return false; };
@@ -129,6 +151,16 @@ const data = game.data || {};
 {
   const items = data.items ? readJson(data.items) : null;
   for (const it of (Array.isArray(items) ? items : (items && items.items) || [])) if (!it.photo && !it.img && !it.image) Wn('P6', `item "${it.id}" (${it.name || ''}) has no picture`);
+  // 1.39.2 (水無瀬病院 第 5 回 #3 「画像がない部分があります」): every thing to look at and every document has a picture, and the file is there (an error)
+  for (const [key, label] of [['things', 'thing'], ['docs', 'document'], ['items', 'item']]) {
+    const raw = data[key] ? readJson(data[key]) : null, list = Array.isArray(raw) ? raw : (raw && (raw[key] || raw.list)) || [];
+    for (const x of list) {
+      if (!x || !x.id || x.given === true) continue;
+      const pic = x.photo || x.img || x.image;
+      if (!pic) { if (key !== 'items') E('P6', `${label} "${x.id}" (${x.label || x.title || x.name || ''}) has no picture: the card shows the empty picture box`); continue; }
+      if (typeof pic === 'string' && !/^(https?:|data:)/.test(pic) && !fs.existsSync(path.join(dir, pic)) && !fs.existsSync(path.join(dir, 'public', pic))) E('P6', `${label} "${x.id}": picture ${pic} is missing`);
+    }
+  }
   const talk = data.talk ? readJson(data.talk) : null, portraits = game.portraits || {};
   const who = new Set();
   const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if (typeof v.who === 'string') who.add(v.who); Object.values(v).forEach(walk); } };
@@ -161,6 +193,25 @@ if (game.deaths) {
     if (!pg.voice) Wn('P64', `${at} is not voiced (the kamishibai reads every card aloud)`); else if (!fs.existsSync(path.join(dir, pg.voice))) E('P64', `${at}: voice ${pg.voice} is missing`);
     if ([...String(pg.text || '')].length > KS_MAX_CHARS) E('P64', `${at}: ${[...String(pg.text)].length} characters (over ${KS_MAX_CHARS}: split the card)`);
   }
+  // P68 (1.39.18, 水無瀬病院 2026-11-27 /dot-fps #2 「最後の紙芝居について同じ画像が連続して表示されるような実装はやめて、必要があれば画像を
+  // 生成してください」): every card of a kamishibai has its own picture - the same picture on the next card is an error, on any other card of
+  // the same ending a warning (make the picture: tools/media.json + the media queue)
+  for (const e of Array.isArray(ends) ? ends : []) {
+    const pages = Array.isArray(e.pages) ? e.pages : [], seen = new Map();
+    for (const [i, pg] of pages.entries()) {
+      if (!pg.photo) continue;
+      if (i > 0 && pages[i - 1].photo === pg.photo) E('P68', `ending "${e.id}" cards ${i} and ${i + 1} show the same picture ${pg.photo}: give each card its own picture`);
+      else if (seen.has(pg.photo)) Wn('P68', `ending "${e.id}" card ${i + 1} repeats the picture of card ${seen.get(pg.photo) + 1} (${pg.photo})`);
+      if (!seen.has(pg.photo)) seen.set(pg.photo, i);
+    }
+  }
+}
+// P65 (1.39.6, 夜勤明けの街 D-15 「先に済ませることがある：〜」): a task with needs says what the thing itself is waiting for (tasks.json
+// "notYet": the shutter's handle is rusted, the locker wants a key) - the kit's generic line names other tasks like a to-do list (a warning)
+{
+  const tj = data.tasks ? readJson(data.tasks) : null, tl = Array.isArray(tj) ? tj : (tj && tj.tasks) || [];
+  const bare = tl.filter((t) => (t.needs || []).length && !t.notYet).map((t) => t.id);
+  if (bare.length) Wn('P65', `${bare.length} task(s) with needs and no "notYet" (${bare.slice(0, 8).join(', ')}${bare.length > 8 ? ' ...' : ''}): while a need is open, [E] says 先に済ませることがある：<task titles>; give the thing's own reason`);
 }
 // P16: room names that do not fit their room on the map
 {
@@ -180,6 +231,7 @@ const server = spawn(process.execPath, [fs.existsSync(serve) ? serve : path.join
 const base = `http://127.0.0.1:${port}/${arg('--path', '')}`;
 for (let i = 0; i < 60; i++) { if (await fetch(base).then((r) => r.ok).catch(() => false)) break; await sleep(100); }
 const p = await launch({ width: 1280, height: 720 });
+await p.send('Page.addScriptToEvaluateOnNewDocument', { source: canvasHookSource() }).catch(() => {});   // P73: the text drawn on canvases is measured as it is written
 const G = async (expr) => { const s = await p.eval(`(async () => { const g = window.__game; return JSON.stringify(await (${expr})); })()`); return s === undefined ? undefined : JSON.parse(s); };
 try {
   const sc = arg('--scene', null);
@@ -192,11 +244,12 @@ try {
     else if (mb > 400) Wn('P52', `the JS heap behind the title is ${mb} MB (over 400 MB; load the heavy parts by block, js/block-loader.js)`); }
   if (!(await G('g.state.started'))) await G(`(document.getElementById('start-btn').click(), 1)`);
   for (let i = 0; i < 40 && !(await G('g.state.started')); i++) { await G(`([...document.querySelectorAll('button')].filter((b) => b.offsetParent && /始める|はじめる|タップ|クリック|OK|わかった/.test(b.textContent)).slice(0, 1).forEach((b) => b.click()), 1)`); await sleep(300); }
+  await G('(g.roomCull && g.roomCull.off(), 1)');   // the audit reads every room from one place: draw them all (1.46.9, js/room-cull.js)
   await sleep(2000);
   for (let i = 0; i < 30 && (await G('g.blocked ? g.blocked() : false')); i++) { await G(`([...document.querySelectorAll('.wm-layer .btn.primary, .wm-layer button, [role=dialog] .btn.primary')].filter((b) => b.offsetParent).slice(0, 1).forEach((b) => b.click()), 1)`); await sleep(350); }
   const audit = await G(`(() => {
     const T = g.THREE, W = g.world, out = { p1: [], p2: [], p3: [], p4: [] };
-    const shown = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };
+    const shown = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false && !(x.userData && x.userData.culled)) return false; return true; };   // 1.39.11: hidden only for distance is still there
     const drawn = (m) => { const mats = [].concat(m.material || []); return mats.some((mt) => mt && mt.visible !== false && mt.colorWrite !== false && !(mt.opacity === 0 && mt.transparent)); };
     const meshes = []; g.scene.updateMatrixWorld(true);
     g.scene.traverse((m) => {
@@ -368,7 +421,7 @@ try {
     const loudOk = !!(game.pointer && game.pointer.look === 'loud');
     const r = await G(`(() => {
       const T = g.THREE, W = g.world, cam = g.camera, out = { p53: [], p54: [], p54u: [], p55: [] };
-      const shown = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };
+      const shown = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false && !(x.userData && x.userData.culled)) return false; return true; };   // 1.39.11: hidden only for distance is still there
       g.scene.updateMatrixWorld(true);
       const fov = (cam.fov || 72) * Math.PI / 180, px = (m) => (m / (2 * 3 * Math.tan(fov / 2))) * 720;
       const seen = new Set();
@@ -563,6 +616,7 @@ try {
       if (w === 390) for (const t of (await Q(`g.data.tasks.filter((t) => t.minigame && t.minigame.type).map((t) => t.id)`)) || []) {
         const r = await Q(mgStableSource(t)); if (!r || !r.open) continue;
         for (const m of r.moved) E('P36', `${w}x${h} task "${t}" (${r.type}): a longer text moves a control: ${m}`);
+        for (const c of r.square || []) E('P36', `${w}x${h} task "${t}" (${r.type}): the knob ${c} is not round (a dial you turn is a round knob, 水無瀬病院 第 5 回 #4)`);
         for (let i = 0; i < 10 && (await Q('g.blocked ? g.blocked() : false')); i++) { await closeAll(); await sleep(400); }
       }
       { await Q(`(g.tm && g.tm.open && g.tm.open('tasks'), 1)`); await sleep(400); const hb = await Q(headButtonsSource()); for (const [k, d] of ((hb && hb.bad) || []).slice(0, 4)) E('P38', `${w}x${h} the menu window: ${k}: ${d}`); await Q(`(g.tm && g.tm.close && g.tm.close(), 1)`); await sleep(200); }
@@ -671,6 +725,35 @@ try {
   }
   // P43 (1.22.0): pickups clear of other things
   { const O = await G(pickOverlapSource()); for (const x of (Array.isArray(O) ? O : []).slice(0, 12)) E('P43', `pickup "${x[0]}": "${x[1]}" cuts into it by ${JSON.stringify(x[2])} m at ${JSON.stringify(x[3])}`); }
+  // P69 (1.39.18, 水無瀬病院 2026-11-27 /dot-fps #7 「地下通路のロッカーが開いている状態になっています。閉まった状態に」): hide in a locker, come out,
+  // wait - every OTHER locker / cabinet stays as it stood (shut); only the one you left swings and shuts again (leaving opened them all)
+  if (await G('!!(g.hideLooks && g.hideLooks.size > 1 && typeof g.useInteract === "function")')) {
+    const R = await G(`(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)), cam = g.camera.position.clone(), looks = [...g.hideLooks.values()], co = g.controlOpen; g.controlOpen = null;   /* 1.41.2: the stage gate of 隠れる is not what is checked (as P70) */
+      const ia = g.world.interactables.map((o) => o.userData.interact).find((x) => x && x.kind === 'hide' && looks.some((l) => l.h.id === x.id && l.rest === 1)); if (!ia) { g.controlOpen = co; return null; }
+      g.useInteract(ia); await sl(900); const inside = !!g.hidden; g.useInteract(ia); await sl(2600);
+      const bad = looks.filter((l) => l.h.id !== ia.id && Math.abs(l.k - l.rest) > 0.05).map((l) => [l.h.id, +l.k.toFixed(2), l.rest]); if (g.hidden) g.useInteract(ia); g.controlOpen = co; g.camera.position.copy(cam); return { id: ia.id, inside, bad }; })()`);
+    if (R && R.inside) for (const [id, k, rest] of R.bad) E('P69', `after hiding in "${R.id}" and coming out, the hide "${id}" stands ${k < rest ? 'open' : 'shut'} (${k}, rests at ${rest}): only the hide you left may swing, the others keep their rest`);
+    else if (R && !R.inside) Wn('P69', `could not hide in "${R.id}" (a gate?): the lockers were not checked`);
+  }
+  // P70 (1.41.0, 出口はこちらです 2026-11-28 #10 #11 #12 「ロッカーの中で壁が貫通」「Eで開いて出る」「隠れても貫通してふれます」): in a shut locker the eye
+  // stands inside the locker's own box (not in the wall behind it), a step does not take you through the shut door, [E] opens it and you can
+  // walk out; a monster that did not see you get in never stands inside a locker
+  if (await G('!!(g.hideLooks && g.hideLooks.size && typeof g.useInteract === "function")')) {
+    const R = await G(`(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)), cam = g.camera.position.clone(), out = [], co = g.controlOpen; g.controlOpen = null;   /* the stage gates of 隠れる are not what is checked */
+      for (const l of [...g.hideLooks.values()].filter((x) => x.rest === 1 && x.cx != null).slice(0, 6)) {
+        const ia = g.world.interactables.map((o) => o.userData.interact).find((x) => x && x.kind === 'hide' && x.id === l.h.id); if (!ia) continue;
+        g.camera.position.set(l.cx + Math.sin(l.yaw) * 1.0, g.camera.position.y, l.cz + Math.cos(l.yaw) * 1.0);
+        g.useInteract(ia); await sl(700); if (!g.hidden) { out.push([l.h.id, 'gate']); continue; }
+        const p = g.camera.position, c = Math.cos(l.yaw), s = Math.sin(l.yaw), dx = p.x - l.cx, dz = p.z - l.cz, lx = dx * c - dz * s, lz = dx * s + dz * c;
+        const inBox = Math.abs(lx) < 0.38 && lz > -0.26 && lz < 0.3;
+        p.x += s * 0.6; p.z += c * 0.6; await sl(250); const held = Math.hypot(p.x - (l.cx + s * 0.03), p.z - (l.cz + c * 0.03)) < 0.08 && !!g.hidden;
+        g.useInteract(ia); await sl(500); const opened = !g.hidden && l.k < 0.5;
+        out.push([l.h.id, inBox ? '' : 'eye ' + lx.toFixed(2) + ',' + lz.toFixed(2), held ? '' : 'walked out through the shut door', opened ? '' : 'E did not open the door']);
+        await sl(300); g.camera.position.copy(cam); await sl(900);
+      }
+      g.controlOpen = co; g.camera.position.copy(cam); return out; })()`);
+    for (const r of R || []) { if (r[1] === 'gate') { Wn('P70', `could not hide in "${r[0]}" (a gate?)`); continue; } for (const m of r.slice(1).filter(Boolean)) E('P70', `locker "${r[0]}": ${m.startsWith('eye') ? `the eye stands outside the locker's inside (local ${m.slice(4)}): it sees through the wall` : m}`); }
+  }
   // P47 / P48 (1.28.0, 夜勤明けの街): every placed thing rests on something; known kinds have a body-sized size (tools/rest-check.mjs).
   // Warnings in 1.28.0 (errors with --strict) until the fleet is cleared; game.json "checks": { "rest": "error" } makes them errors.
   { let ck = {}; try { ck = JSON.parse(fs.readFileSync(path.join(dir, 'game.json'), 'utf8')).checks || {}; } catch {} const R = ck.rest === 'error' ? E : Wn;
@@ -680,6 +763,67 @@ try {
       // P67 (1.39.16): a pickup floating is an error (a diary / a letter in the air)
       for (const x of pick.slice(0, 20)) E('P67', `pickup "${x.name}" floats: its bottom is ${x.above == null ? 'over nothing' : x.above + ' m over what is under it'} at ${JSON.stringify(x.at)} - seat it on what is drawn under it (a dot version's lower furniture too)`);
     }
+    // P71 (1.42.0, 出口はこちらです 2026-11-29 #1 「キーボードやスープのカップが浮いている」): every part of a thing standing on furniture touches
+    // what is under it - P47 passed a look whose keyboard hung past the desk's edge because the rest of it sat on the desk (an error)
+    const C = await G(contactSource()); if (C && C.error) Wn('P71', C.error); else for (const x of (Array.isArray(C) ? C : []).slice(0, 20)) E('P71', `"${x.part}" of "${x.name}" ${x.why === 'feet' ? (x.gap == null ? 'stands over nothing' : `stands ${x.gap} m over what is under it`) : `hangs ${x.gap} m over "${x.under}"`} at ${JSON.stringify(x.at)} - set it on the surface (inside its edge)`);
+    // P72 (1.42.0, 出口はこちらです #2): a wall piece off every wall line of the plan (built before its matrix was set: at the world origin) (an error)
+    const SW = await G(strayWallSource()); if (SW && SW.error) Wn('P72', SW.error); else for (const x of (Array.isArray(SW) ? SW : []).slice(0, 20)) E('P72', `"${x.name}" stands off the plan's walls at ${JSON.stringify(x.at)} (size ${JSON.stringify(x.size)}) - a wall piece built before its matrix was set?`);
+    // P75 (1.44.0, 出口はこちらです 2026-11-29 (1.6.0) #6 「追跡開始の瞬間に完了通知・解放カード・STEP カードが重なって怖さが薄れる」): in a chase
+    // the notices wait and the STEP / control cards hide; after it they come back (an error)
+    { const R5 = await G(`(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)), vis = (e) => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 2;
+        if (!g.lane || !g.lane.hold) return { skip: 'no lane.hold' }; g.chaseQuietTest = true; await sl(400); g.lane.push('P75 の確認'); await sl(150);
+        const on = { attr: document.documentElement.hasAttribute('data-gf-chase'), shown: g.lane.model.visible().filter((i) => !/tl-read/.test(i.cls || '')).length, step: [...document.querySelectorAll('.sg-wrap')].some(vis), ch: vis(document.getElementById('gf-ch')) };
+        g.chaseQuietTest = false; await sl(2000); const back = g.lane.model.visible().some((i) => i.text === 'P75 の確認'); g.lane.model.remove(g.lane.model.items.find((i) => i.text === 'P75 の確認')?.id); g.lane.render();
+        // 1.44.2 (1.7.0 live: the notices of the task that let the monster in stayed up): its entrance quiets the HUD too, before it sees the player
+        let entrance = null; const M = g.monsters && g.monsters.list && g.monsters.list.find((m) => m.ai && !m.ai.active);
+        if (M && g.monsters.place) { await sl(2600); const P0 = g.player ? g.player.position : g.camera.position; g.monsters.place(M.def.id, { x: P0.x, y: -60, z: P0.z }, 'idle'); await sl(400);
+          entrance = document.documentElement.hasAttribute('data-gf-chase'); try { M.ai.despawn(); M.active = false; M.spawned = false; } catch { /* gone */ } }
+        return { on, back, entrance }; })()`);
+      if (R5 && !R5.skip) { if (!R5.on.attr) E('P75', 'a chase does not mark <html data-gf-chase> (game.json hud.chaseQuiet false?)');
+        if (R5.on.shown) E('P75', `${R5.on.shown} notice(s) stay on screen in a chase - they should wait (lane.hold)`);
+        if (R5.on.step || R5.on.ch) E('P75', `in a chase the ${R5.on.step ? 'STEP card' : 'control card'} is still shown`);
+        if (!R5.back) E('P75', 'a notice that waited during the chase does not come back after it');
+        if (R5.entrance === false) E('P75', 'a monster coming in does not quiet the HUD (the notices of the task that let it in stay up)'); } }
+    // P76 (1.45.0, 出口はこちらです 2026-11-29 (1.7.0) #1 「敵が出る時と、消える前に重くなる」): every monster comes in 4 m in front of the camera
+    // and leaves (its dissolve), three times; the longest frame of each moment is compared with the frames before. A spike seen every
+    // time is an error (something is made / compiled / decoded then - make it before play: look.warm(), pools), once a warning.
+    { const R6 = await G(`(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)), L = (g.monsters && g.monsters.list) || []; if (!L.length || !g.monsters.place) return { skip: 1 };
+        const ft = []; let last = performance.now(), run = true; const f = (t) => { ft.push([t, t - last]); last = t; if (run) requestAnimationFrame(f); }; requestAnimationFrame(f);
+        const win = (a, b) => ft.filter(([t]) => t >= a && t < b).reduce((m, [, d]) => Math.max(m, d), 0);
+        await sl(1500); const base = ft.map(([, d]) => d).sort((x, y) => x - y); const med = base[base.length >> 1] || 16.7; const out = [];
+        for (const m of L) { const id = m.def.id, ev = { id, appear: [], leave: [] }; const wasA = m.active, wasS = m.spawned;
+          for (let k = 0; k < 3; k++) {
+            const c = g.camera, d = new g.THREE.Vector3(); c.getWorldDirection(d); d.y = 0; d.normalize(); const P0 = g.player ? g.player.position : c.position;
+            let t0 = performance.now(); g.monsters.place(id, { x: P0.x + d.x * 4, y: (g.player && g.player.position.y) || 0, z: P0.z + d.z * 4 }, 'idle'); await sl(1200); ev.appear.push(+win(t0, t0 + 1200).toFixed(0));
+            t0 = performance.now(); try { m.ai.despawn(); } catch { /* gone */ } await sl(2600); ev.leave.push(+win(t0, t0 + 2600).toFixed(0)); }
+          m.active = wasA; m.spawned = wasS; out.push(ev); }
+        run = false; return { med: +med.toFixed(1), out }; })()`);
+      if (R6 && !R6.skip) for (const ev of R6.out) for (const k of ['appear', 'leave']) {
+        const a = ev[k], lim = Math.max(100, R6.med * 5), hits = a.filter((x) => x > lim).length;
+        if (hits === a.length) E('P76', `monster "${ev.id}" ${k === 'appear' ? 'coming in' : 'leaving'}: a ${Math.min(...a)}+ ms frame every time (frames ${R6.med} ms before; ${a.join('/')}) - make what it needs before play (look.warm(), keep effect objects instead of making them each time)`);
+        else if (hits) Wn('P76', `monster "${ev.id}" ${k === 'appear' ? 'coming in' : 'leaving'}: a long frame once (${a.join('/')} ms, ${R6.med} ms before)`); } }
+    // P78 (1.46.0, 出口はこちらです 1.7.1 「捕まってやり直した直後、約 2 秒で再び捕まる」): right after a retry ('player:respawn') a monster put
+    // 1.5 m from you in a chase starts at least respawnGrace.dist away, and does not catch you for the grace (an error)
+    { const R7 = await G(`(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)), M = g.monsters; if (!M || !M.graceLeft || !M.list || !M.list.length || !g.bus) return { skip: 1 };
+        const m = M.list[0], dead0 = (g.state.deaths || 0); let died = false; const off = g.bus.on ? (g.bus.on('player:dead', () => { died = true; }), null) : null; const die0 = g.die; g.die = (...a) => { died = true; };
+        g.bus.emit('player:respawn', {}); await sl(50); const sec = M.graceLeft(); if (sec <= 0) { g.die = die0; return { off: 1 }; }
+        const c = g.camera.position, d = new g.THREE.Vector3(); g.camera.getWorldDirection(d); d.y = 0; d.normalize();
+        M.place(m.def.id, { x: c.x + d.x * 1.5, z: c.z + d.z * 1.5, floor: g.floor || 0 }, 'chase'); await sl(60);
+        const d0 = Math.hypot(m.ai.pos.x - c.x, m.ai.pos.z - c.z), want = (g.data.monsters.respawnGrace || {}).dist ?? 9;
+        await sl(Math.max(0, sec * 1000 - 400)); const d1 = Math.hypot(m.ai.pos.x - g.camera.position.x, m.ai.pos.z - g.camera.position.z);
+        g.die = die0; try { m.ai.despawn(); m.spawned = false; } catch { /* gone */ }
+        return { sec: +sec.toFixed(1), d0: +d0.toFixed(1), d1: +d1.toFixed(1), want, died }; })()`);
+      if (R7 && R7.off) Wn('P78', 'monsters.json respawnGrace is off ({ sec: 0 }): a retry can be caught at once');
+      else if (R7 && !R7.skip) { if (R7.died) E('P78', `caught within ${R7.sec} s of a retry - the respawn grace does not hold (kit monster-std 1.46.0)`);
+        if (R7.d0 < Math.min(R7.want, 6) - 0.5) E('P78', `a monster put 1.5 m away right after a retry starts ${R7.d0} m away (at least ${R7.want} m, or a far room)`); } }
+    // P74 (1.44.0, 出口はこちらです 2026-11-29 (1.6.0) #2 「モンスターの頭が出入り口に引っかかる」): every monster walks through every doorway
+    // (its own look.update) and no part of it under a lintel reaches the lintel (an error; plan.checks.headroomIgnore skips a monster)
+    { const HR = await G(headroomSource()); if (HR && HR.error) Wn('P74', HR.error); else for (const x of (Array.isArray(HR) ? HR : []).slice(0, 20)) E('P74', `monster "${x.monster}" reaches ${x.over} m into the lintel over the doorway of ${x.lintel.room} (${x.lintel.edge}) at ${JSON.stringify(x.lintel.at)} (bottom ${x.lintel.bottom} m) - let the look duck near doorways (bend, tilt the head, bend the knees) or make it shorter`); }
+    // P73 (1.42.0, 出口はこちらです 2026-11-29 #4 「文字が枠からはみ出す場所がいくつかある」): a line drawn past its canvas or past the plate
+    // under it (signs, tags, boards, screens; tools/text-fit.mjs), and a line of the page past its box (an error)
+    { const TF = await G('window.__textFit || []'), D = await G(domSource());
+      for (const x of (Array.isArray(TF) ? TF : []).slice(0, 20)) E('P73', `the text "${x.text}" runs ${x.over} px past its ${x.why === 'canvas' ? 'canvas' : 'plate'} (canvas ${x.canvas.join('x')}, ${x.font}) - shorten it, break it in two lines, or give it a smaller font / maxWidth`);
+      for (const x of (Array.isArray(D) ? D : []).slice(0, 20)) E('P73', `the text "${x.text}" of ${x.sel} ${x.why === 'cut (…)' ? 'is cut with …' : `runs ${x.over} px past its box`}`); }
     const S = await G(sizeSource({ extraRules: ck.sizeRules || [] })); if (S && S.error) Wn('P48', S.error); else for (const x of (Array.isArray(S) ? S : []).slice(0, 20)) R('P48', `"${x.name}" (${x.kind}) ${x.measure} ${x.value} m, not ${x.min}-${x.max} m, at ${JSON.stringify(x.at)}`); }
   // P39 (1.21.4, 鏡屋): the picture of a card / document as large as the room its text leaves, on a PC and on a phone
   for (const [w, h, mob] of [[1366, 768], [1920, 1080], [390, 844, 1], [844, 390, 1], [844, 340, 1]]) {
@@ -716,6 +860,15 @@ try {
     } catch (e) { Wn('P39', `${w}x${h}: the picture pass could not run: ${e.message}`); }
     finally { await q.close(); }
   }
+  // P77 (1.45.0, 出口はこちらです 1.7.0 「ベルのミニゲームが画面中央でなく端に表示される」): every mini game's frame is centred and on screen,
+  // on a PC (1280x720, here) and on the phones below (landscape and portrait) - an error (a game's CSS that moves the kit's .mgx: position, transform)
+  function p77(at, t, m) { const f = m.frame; if (!f) return;
+    if (Math.abs(f.l - f.r) > 6) E('P77', `${at} task "${t}" (${m.type}): the mini game frame is not centred (${f.l} px from the left, ${f.r} px from the right) - a game rule on .mgx (position / transform / left) moves it`);
+    if (f.t < -2 || f.b < -2 || f.l < -2 || f.r < -2) E('P77', `${at} task "${t}" (${m.type}): the mini game frame goes off the screen (gaps l${f.l} r${f.r} t${f.t} b${f.b})`); }
+  for (const t of (await G(`g.data.tasks.filter((t) => t.minigame).map((t) => t.id)`)) || []) {
+    const m = await G(mgFitSource(t)); if (m && m.open) p77('1280x720', t, m);
+    for (let i = 0; i < 10 && (await G('g.blocked ? g.blocked() : false')); i++) { await G(`(g.wm && g.wm.isOpen && g.wm.close(), 1)`); await sleep(300); }
+  }
   // P31 (1.21.0): the phone layout, landscape and portrait, with a notice on screen (the worst case the player meets)
   for (const [w, h] of [[844, 390], [667, 375], [844, 340], [390, 844]]) {
     const q = await launch({ width: w, height: h, mobile: true, dpr: 2 });
@@ -740,8 +893,10 @@ try {
       if (r2.msgs.length > 1) E('P31', `${w}x${h}: ${r2.msgs.length} message boxes at once (${r2.msgs.join(', ')}); a phone shows one (js/phone-play.js gf-saying / gf-hinting)`);
       for (const o of r2.overlaps) E('P31', `${w}x${h} (crowded): "${o[0]}" and "${o[1]}" overlap (${o[2]}x${o[3]} px)`);
       // P44 (1.26.0): every mini game fits a landscape phone (844x390, 667x375, 844x340): no scroll, every control on screen
-      if (w > h) for (const t of (await Q(`g.data.tasks.filter((t) => t.minigame && t.minigame.type).map((t) => t.id)`)) || []) {
+      for (const t of (await Q(`g.data.tasks.filter((t) => t.minigame).map((t) => t.id)`)) || []) {
         const m = await Q(mgFitSource(t)); if (!m || !m.open) continue;
+        p77(`${w}x${h}`, t, m);
+        if (h > w || !m.type) { for (let i = 0; i < 10 && (await Q('g.blocked ? g.blocked() : false')); i++) { await Q(`(g.wm && g.wm.isOpen && g.wm.close(), 1)`); await sleep(300); } continue; }
         if (m.scroll > 2) E('P44', `${w}x${h} task "${t}" (${m.type}): the mini game scrolls by ${m.scroll} px`);
         for (const [c, by] of m.off) E('P44', `${w}x${h} task "${t}" (${m.type}): "${c}" is ${by} px off the screen`);
         for (let i = 0; i < 10 && (await Q('g.blocked ? g.blocked() : false')); i++) { await Q(`(g.wm && g.wm.isOpen && g.wm.close(), 1)`); await sleep(300); }
@@ -770,6 +925,8 @@ try {
   { const Dc = await G(doorClipSource()); for (const x of (Array.isArray(Dc) ? Dc : []).slice(0, 8)) E('P61', `${x.figure} reaches ${x.depth} m through the shut door ${x.door}: stop it 1 m before the door`); }
   { const Hr = await G(hideRoomSource()); for (const x of (Array.isArray(Hr) ? Hr : []).slice(0, 8)) E('P62', `the hiding place ${x.id} stands ${x.over} m into a wall of ${x.room} (js/hide-looks.js clampInRoom; move its x / z)`); }
   // P63 (1.39.0, 札の家 2.5.0 #2 「黒電話をクリックするのに取れない」): aimed at a station from 1.2 / 1.8 m, the station is what the pick gives (tools/station-aim.mjs)
+  // P66 (1.39.6, 夜勤明けの街 1.6.0 「はしごが正面からしか選べない」): a ladder or a flight is picked from every side one can stand beside it (tools/ladder-aim.mjs)
+  { const S = await G(ladderAimSource()); if (S && S.missing) Wn('P66', 'ctx.pickNow is missing: ladder aim unchecked'); else for (const x of (Array.isArray(S) ? S : [])) (x.got / x.poses < 0.25 ? E : Wn)('P66', `stairs "${x.id}" (end ${x.end}): picked in ${x.got} of ${x.poses} poses around it (straight ahead and at its middle): a taller [E] box (world-from-plan hit), or nothing else in front of it`); }
   { const S = await G(stationAimSource()); if (S && S.missing) Wn('P63', 'ctx.pickNow is missing: station aim unchecked'); else for (const x of (Array.isArray(S) ? S : [])) (x.lost / x.poses > 0.5 ? E : Wn)('P63', `station "${x.id}": aimed at its middle, another [E] wins in ${x.lost} of ${x.poses} poses (${Object.entries(x.by).map(([k, n]) => k + ' ' + n).join(', ')}): one [E] per thing`); }
   if (p.errors.length) for (const e of [...new Set(p.errors)].filter((x) => !/favicon/.test(x)).slice(0, 5)) Wn('P0', `page error: ${e.slice(0, 200)}`);
 } catch (e) { E('P0', `the check could not run: ${e.message}`); }

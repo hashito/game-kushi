@@ -1,4 +1,4 @@
-/* game-kit ccbe4eea: js/game-core.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: js/game-core.js — edit in game-kit and run tools/kit-sync.js */
 // The standard bootstrap of a 3D first-person game (docs/standard-3d.md). Wires the standard modules from DATA (game.json + data/*.json):
 //   runtime base  render-presets (renderer, lights, fog, post, quality tiers; the preset may be a name or { base, ...overrides }),
 //                 frame-guard (?perf overlay, dynamic resolution, job queue), controller (walk / look / touch),
@@ -78,7 +78,7 @@ import { installTimedShot } from './timed-shot.js';
 import { VoiceQueue } from './voice-queue.js';
 import { installNpcAudit } from './npc-audit.js';
 
-export const CORE_VERSION = '1.39.5';
+export const CORE_VERSION = '1.46.9';
 // the mini game library's types (js/mg-library.js LIBRARY; test/story-hooks.test.mjs keeps the two equal): game.json "minigames" naming one of these loads the library
 export const MG_LIB_TYPES = ['pour', 'turn-dials', 'match-mark', 'timing', 'code-drums', 'tune-radio', 'trace-path', 'slide-tiles', 'search-dark', 'rotate-pipes', 'sort-items', 'memory-pairs', 'lock-pick', 'photo-focus', 'rhythm-taps', 'connect-dots', 'balance-scale', 'echo-bells', 'switch-panel', 'rotate-pieces', 'count-shadows', 'spot-difference', 'maze-path', 'cipher-wheel', 'steady-hand', 'pump-gauge', 'order-steps', 'compass-bearing', 'mirror-beam', 'kana-word', 'jug-measure', 'hold-breath', 'layer-board', 'darkroom-develop', 'tape-splice', 'switchboard', 'steam-letter', 'puzzle-box', 'rubbing', 'knot-untangle', 'torn-paper', 'safe-listen', 'footprint-track'];
 const $ = (id) => document.getElementById(id);
@@ -323,8 +323,21 @@ export function createGame(cfg) {
     const model = mesh.userData.model;
     if (!mesh.userData.stood) { mesh.userData.stood = true; mesh.geometry.rotateX(Math.PI / 2); if (model) { model.position.set(0, 0, 0); model.rotation.set(Math.PI / 2, 0, 0); for (const c of model.children) c.rotation.y = 0; } }   // 1.18.2: the sheet's own lying yaw (paperSheet ry 0.25, on the model's child group) would tilt it on the wall
     const y = fy + x.y + 0.15, r = pasteOn(ctx, mesh, { from: { x: x.x - w.dx * 0.5, y, z: x.z - w.dz * 0.5 }, dir: { x: w.dx, z: w.dz }, gap: 0.006, avoid: !mesh.userData.pasted, roll: ((hue(x.id) % 7) - 3) * 0.012 });
-    if (r.ok) mesh.userData.pasted = { normal: { x: r.normal.x, y: r.normal.y, z: r.normal.z } };
+    if (r.ok) mesh.userData.pasted = { normal: { x: r.normal.x, y: r.normal.y, z: r.normal.z }, at: { x: r.point.x, y: r.point.y, z: r.point.z } };
+    if (r.ok) flushBack(mesh, r);
   };
+  // 1.39.2 (水無瀬病院 第 5 回 #1 「記録版が壁から離れて見えます」): what is drawn (the model inside the pick box - a dot board is thicker or
+  // thinner than the paper the box was made for) has its back 6 mm off the plaster, not the pick box
+  const flushBack = (mesh, r) => {
+    if (!r.point || !mesh.children.length) return;
+    mesh.updateMatrixWorld(true);
+    const bb = new THREE.Box3(); for (const c of mesh.children) bb.union(new THREE.Box3().setFromObject(c));
+    if (bb.isEmpty()) return;
+    const n = r.normal, plane = r.point.x * n.x + r.point.y * n.y + r.point.z * n.z;
+    let back = Infinity; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) back = Math.min(back, x * n.x + y * n.y + z * n.z);
+    const d = plane - back;   // 1.39.13: r.point is already the paste gap (6 mm) off the wall; adding 6 mm more left every pasted board 1.2 cm off (水無瀬病院 掲示・案内図) if (Math.abs(d) > 0.003 && Math.abs(d) < 0.4) { mesh.position.x += n.x * d; mesh.position.y += n.y * d; mesh.position.z += n.z * d; mesh.userData.flushed = +d.toFixed(3); }
+  };
+  ctx.flushPasted = () => { for (const mesh of pickups.values()) { const P = mesh.userData.pasted; if (!P || !P.at) continue; flushBack(mesh, { point: P.at, normal: P.normal }); } };
   ctx.seatPickups = () => {
     const used = new Map();   // top -> things on it
     for (const mesh of pickups.values()) {
@@ -398,18 +411,20 @@ export function createGame(cfg) {
   if (typeof window !== 'undefined') window.__gfVoices = voices;
   if (cfg.mods && cfg.mods.voice) { let vfx = null; const raw = (src, preset, opt = {}) => { unlockAudio(); if (!vfx && audio.ctx) vfx = cfg.mods.voice.createVoiceFx(audio.ctx, { out: audio.master }); return vfx ? vfx.play(src, preset, opt) : null; };
     ctx.playVoice = (src, preset, opt = {}) => voices.request(() => raw(src, preset, opt), { prio: opt.prio, wait: opt.wait, cut: opt.cut, id: String(src).slice(-40) }); }
-  // a spoken line (talk window, timed lines): ctx.voiceLine(src, preset | null, { volume, prio }) -> { stop() }. A preset goes through playVoice (S15);
+  // a spoken line (talk window, timed lines): ctx.voiceLine(src, preset | null, { volume, prio }) -> { stop(), started: Promise<sec | null> }. A preset goes through playVoice (S15);
   // null = a voice in the same room, played clean on the master bus. Fails silently (the subtitle carries the words).
   const rawLine = (src, opt) => {
     const ac = audio.ctx; if (!ac) return null;
-    let node = null, stopped = false, fin; const done = new Promise((r) => (fin = r));
+    // 1.43.0 (未然調書 2026-11-29 #2 「台詞の文字表示を音声に合わせる」): started resolves with the line's length in seconds the moment the sound
+    // really starts (after the fetch and the decode), or null when it never does, so a talk window can show its text along the voice
+    let node = null, stopped = false, fin, sres; const done = new Promise((r) => (fin = r)); const started = new Promise((r) => (sres = r));
     fetch(src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((buf) => {
-      if (stopped) return;
+      if (stopped) return sres(null);
       node = ac.createBufferSource(); node.buffer = buf;
       const gain = ac.createGain(); gain.gain.value = opt.volume ?? 1;
-      node.connect(gain).connect(audio.master || ac.destination); node.onended = () => fin(); node.start();
-    }).catch(() => fin());
-    return { done, stop() { stopped = true; try { node && node.stop(); } catch (e) {} fin(); } };
+      node.connect(gain).connect(audio.master || ac.destination); node.onended = () => fin(); node.start(); sres(buf.duration);
+    }).catch(() => { sres(null); fin(); });
+    return { done, started, stop() { stopped = true; sres(null); try { node && node.stop(); } catch (e) {} fin(); } };
   };
   ctx.voiceLine = (src, preset = null, opt = {}) => {
     unlockAudio();
@@ -534,8 +549,11 @@ export function createGame(cfg) {
   ctx.levelIndex = (stage) => prog.levels.findIndex((l) => l.id === stage);
   ctx.canStart = (task) => {
     if (state.tasks.includes(task.id)) return 'この作業は、もう終わっています。';
-    if (ctx.levelIndex(task.stage) > prog.index) return 'まだ、この作業には進めません。先に、いまの目標を進めましょう。';
+    if (ctx.levelIndex(task.stage) > prog.index) { const ny = task.notYet; const own = typeof ny === 'string' ? ny : ny && ny['*']; return own || 'まだ、この作業には進めません。先に、いまの目標を進めましょう。'; }   // 1.39.6: the thing's own reason (notYet) here too
     const pending = (task.needs || []).filter((n) => !state.tasks.includes(n));
+    // 1.39.6 (夜勤明けの街 D-15 「先に済ませることがある：〜」 reads like a to-do list, not like the thing): task "notYet" - the reason the
+    // thing itself gives (a string, or { <need id>: line } with "*" for the rest); the generic line stays for a task without one
+    if (pending.length) { const ny = task.notYet; const own = typeof ny === 'string' ? ny : ny && typeof ny === 'object' ? (pending.map((n) => ny[n]).find(Boolean) || ny['*']) : null; if (own) return own; }
     if (pending.length) return `先に済ませることがある：${pending.map((n) => (taskById.get(n) || {}).title || n).join('、')}`;
     const reg = ext.reg.task.get(task.id);
     if (task.timer && !(reg && reg.canStart)) return `時間が来るまで待つ（あと ${Math.ceil(Math.max(0, task.timer.seconds - ((state.timers || {})[task.id] || 0)))} 秒）`;   // a timed task finishes by itself (standard 1.7)
@@ -553,9 +571,14 @@ export function createGame(cfg) {
     checkEndings();
   };
   const runningTasks = new Set(); ctx.runningTasks = runningTasks;
+  ctx.taskGates = [];
   ctx.startTask = async (id) => {
     const task = taskById.get(id), ok = ctx.canStart(task);
     if (ok !== true) return ui.say(esc(ok), 5, { urgent: true });
+    // 1.40.3 (夜勤明けの街 2026-11-28 #4 「外に出たり大きな事柄の前にはセーブしたほうが良い旨を表示」): ctx.taskGates - async (task) => true to go on,
+    // false to stop before anything starts (the game asks the player something first: "write the log before you go out?")
+    if (runningTasks.has(id)) return;
+    for (const gate of ctx.taskGates) { let go = true; try { go = await gate(task); } catch (e) { console.error(e); } if (!go) { bus.emit('task:abort', { id }); return; } }
     const reg = ext.reg.task.get(id) || {};
     // 1.39.2 (札の家 2.5.2, D-10: 「[E] で表の戸を開ける」 stayed on the step card until the words after the door were over): once a task's
     // run has begun, its step card closes (the last step was the [E] just pressed); it comes back only if the run gives up.
@@ -616,7 +639,7 @@ export function createGame(cfg) {
     item: { prompt: (o) => `[E] 拾う：${items.find((i) => i.id === o.id).name}`,
       run: (o) => { const it = items.find((i) => i.id === o.id); remove('item', o.id); state.inv.push(o.id); sound('pickup'); if (!(it.photo || it.read)) ctx.lastPickup = { it, at: Date.now() };   /* 1.20.3: an item shown in the reading panel is not shown again as the first page of a talk */ if (it.photo || it.read) readItem(it, '入手'); else ui.toast(`入手：${esc(it.name)}`); if (it.feeling) ctx.afterReading(() => ui.say(esc(it.feeling)));   /* 1.20.3 items.json "read": a letter shows what it says the moment it is picked up (札の家 「各手紙も拾ったタイミングで内容を表示」); re-read in the item list / 手帳 */   /* an item with a photo shows its picture card (the feeling stays in the thought band) */ bus.emit('item:pickup', { id: o.id }); ctx.save(); checkEndings(); } },
     doc: { prompt: (o) => `[E] 読む：${docs.find((d) => d.id === o.id).title}`,
-      run: (o) => { const d = docs.find((x) => x.id === o.id); const first = !state.docsRead.includes(o.id); if (first) state.docsRead.push(o.id); renewed.delete(`doc:${o.id}`); ctx.refreshEmphasis && ctx.refreshEmphasis(); sound('paper'); wm.open('doc', { title: d.title, size: (manifest.docStyle === 'paper' || d.paper) ? 'm' : 's', render: (el) => renderDocWindow(el, d, { paper: manifest.docStyle === 'paper' || !!d.paper, onDone: () => wm.close() }) });   /* 1.21.1: js/paper-doc.js renderDocWindow: the text in its own scroller, 読んだ below it (never over it), the picture left of the text on a low landscape screen, the picture shrunk before the text (js/panel-fit.js) */   /* 1.20.3: 読んだ at the end of the text closes it (then the comment) */   /* 1.17.0: game.json docStyle "paper" / docs.json "paper": the document as a sheet (js/paper-doc.js) */ if (first && d.feeling) ctx.monologue(d.feeling, Math.min(9, 2.4 + String(d.feeling).length * 0.09));   /* 1.20.3: the document alone in its window; the protagonist's comment comes after it is closed (ctx.monologue waits, see ctx.afterReading) and stays in 手帳 */ bus.emit('doc:read', { id: o.id }); ctx.save(); } },
+      run: (o) => { const d = docs.find((x) => x.id === o.id); const first = !state.docsRead.includes(o.id); if (first) state.docsRead.push(o.id); renewed.delete(`doc:${o.id}`); ctx.refreshEmphasis && ctx.refreshEmphasis(); sound('paper'); wm.open('doc', { title: d.title, size: d.photo ? 'l' : (manifest.docStyle === 'paper' || d.paper) ? 'm' : 's',   /* 1.39.18 (水無瀬病院 /dot-fps #3): a document with a picture gets the large window */ render: (el) => renderDocWindow(el, d, { paper: manifest.docStyle === 'paper' || !!d.paper, onDone: () => wm.close() }) });   /* 1.21.1: js/paper-doc.js renderDocWindow: the text in its own scroller, 読んだ below it (never over it), the picture left of the text on a low landscape screen, the picture shrunk before the text (js/panel-fit.js) */   /* 1.20.3: 読んだ at the end of the text closes it (then the comment) */   /* 1.17.0: game.json docStyle "paper" / docs.json "paper": the document as a sheet (js/paper-doc.js) */ if (first && d.feeling) ctx.monologue(d.feeling, Math.min(9, 2.4 + String(d.feeling).length * 0.09));   /* 1.20.3: the document alone in its window; the protagonist's comment comes after it is closed (ctx.monologue waits, see ctx.afterReading) and stays in 手帳 */ bus.emit('doc:read', { id: o.id }); ctx.save(); } },
     // locked stairs say why (the plan's hint, else the progression's lock text) and stay shut: [E] gives the reason in the thought band (1.9.1)
     stairs: { prompt: (o) => (o.locked && o.locked() ? `[E] ${lockedLabel(o.label || '階段', 'いまは使えません')}` : `[E] ${o.label || '階段を使う'}`),
       run: (o) => { if (o.locked && o.locked()) { ui.say(esc(o.hint || prog.lockText(o.unlock) || 'いまは、この階段を使えません。先に、いまの目標を進めましょう。'), 6, { urgent: true }); bus.emit('stairs:locked', { id: o.id, unlock: o.unlock }); return; } ctx.useStairs(o); } },
@@ -667,6 +690,9 @@ export function createGame(cfg) {
       // the climb: rung by rung
       let last = -1;
       await tween(flight ? 0.55 : 0.8, (k) => { const i = Math.floor(k * n); if (i !== last && i < n) { last = i; rung(i); } const step = (k * n) % 1; fp.yOff = (up ? 1 : -1) * rise * k + Math.sin(step * Math.PI) * 0.035; if (k > 0.7) dark(true, 0.18); });
+      // 1.39.6 (夜勤明けの街 D-21: the climb up the shaft was flat): ctx.climbBeat(o, { up, dark }) - a game's moment in the dark of the shaft,
+      // before the hatch (a noise above, something falling past); a promise holds the climb there until it resolves
+      if (typeof ctx.climbBeat === 'function') { try { const b = ctx.climbBeat(o, { up, dark }); if (b && typeof b.then === 'function') await b; } catch (e) { console.error(e); } dark(true, 0.12); }
       // through the hatch / round the landing
       ctx.setFloor(to.floor || 0, to);
       fp.yOff = (up ? -1 : 1) * rise * 0.8; fp.pitch = up ? 0.35 : -0.3; const yaw1 = fp.yaw;
@@ -702,7 +728,7 @@ export function createGame(cfg) {
   ctx.nextTask = () => { const ok = (x) => x.steps && x.steps.length && !runningTasks.has(x.id) && ctx.canStart(x) === true; return tasks.find((x) => ok(x) && !x.optional) || tasks.find(ok) || null; };
   const mapPins = () => {
     const nextOn = !(manifest.mapView && manifest.mapView.next === false), nx = nextOn ? ctx.nextTask() : null;
-    const out = tasks.filter((t) => t.station && ctx.canStart(t) === true).map((t) => ({ id: t.id, room: t.room, ...stationPos(t.station), label: nx && nx.id === t.id ? `次：${t.title}` : t.title, kind: 'task', next: !!(nx && nx.id === t.id) }));
+    const out = tasks.filter((t) => t.station && ctx.canStart(t) === true).map((t) => ({ id: t.id, room: t.room, ...stationPos(t.station), label: nx && nx.id === t.id ? `次：${roomName(t.room) || t.title}` : t.title, kind: 'task', next: !!(nx && nx.id === t.id) }));
     if (!nextOn) return out;
     for (const t of tasks) {
       if (!t.needItems || state.tasks.includes(t.id) || ctx.levelIndex(t.stage) > prog.index || !(t.needs || []).every((n) => state.tasks.includes(n))) continue;
@@ -722,7 +748,7 @@ export function createGame(cfg) {
     };
     return mapDef.state ? { ...base, ...mapDef.state(ctx, base) } : base;
   };
-  tm.registerTab({ id: 'map', label: mapDef.label || '地図', icon: 'map', render: (el) => { el.innerHTML = ''; if (mapView) { el.appendChild(mapView.el); mapView.reset(); return; } mapView = createMapSvg({ plan: mapDef.plan ? mapDef.plan(ctx) : plan, container: el, getState: mapState, ...(mapDef.photo ? { photo: (id) => mapDef.photo(id, ctx) } : {}), ...(mapDef.names ? { names: mapDef.names } : {}), ...(mapDef.floorNames ? { floorNames: mapDef.floorNames } : {}), autoFit: !manifest.mapView && mapDef.autoFit !== false, calm: settings.calm }); }, onShow: () => { if (mapView) { mapView.update(); focusMap(); } } });
+  tm.registerTab({ id: 'map', label: mapDef.label || '地図', icon: 'map', render: (el) => { el.innerHTML = ''; if (mapView) { el.appendChild(mapView.el); mapView.reset(); return; } mapView = createMapSvg({ plan: mapDef.plan ? mapDef.plan(ctx) : plan, container: el, getState: mapState, ...(mapDef.photo ? { photo: (id) => mapDef.photo(id, ctx) } : {}), ...(mapDef.names ? { names: mapDef.names } : {}), ...(mapDef.floorNames || plan.floorNames ? { floorNames: mapDef.floorNames || plan.floorNames } : {}), autoFit: !manifest.mapView && mapDef.autoFit !== false, calm: settings.calm }); }, onShow: () => { if (mapView) { mapView.update(); focusMap(); } } });
   // game.json "mapView" (standard 1.13, 五人分の朝: 「小さすぎて」): { "follow": true, "zoom": 2.4, "guide": "text", "revealAll": true, "minHeight": "min(40vh, 340px)" };
   // bus "map:open" and "map:close" { seconds } tell a game how long the map was looked at (a task "look at the map" done on a real look)
   const focusMap = () => setTimeout(() => {
@@ -790,7 +816,8 @@ export function createGame(cfg) {
   function refreshGuide() {
     const ok = (x) => x.steps && x.steps.length && !runningTasks.has(x.id) && ctx.canStart(x) === true;   // a required task first: an optional one (shiogaeri's 量水標) only when nothing required has steps
     const t = tasks.find((x) => ok(x) && !x.optional) || tasks.find(ok) || null;
-    if ((t && guideTask && t.id === guideTask.id) || (!t && !guideTask)) return;
+    if (t && guideTask && t.id === guideTask.id) { stepByRoom(t); return; }
+    if (!t && !guideTask) return;
     if (guide) { guide.destroy(); guide = null; }
     guideTask = t;
     if (!t) return;
@@ -800,9 +827,16 @@ export function createGame(cfg) {
       onEmphasize: (tg, on) => { if (gd.onEmphasize) return gd.onEmphasize(tg, on, ctx); glow(tg && tg.game, on); return true; },
       steps: t.steps.map((s, i) => ({
         id: `${t.id}.${i}`, title: kt(s.text), body: kt(s.body || ''), hint: kt(s.hint || (i === 0 ? t.hint : undefined)), emphasize: 'glow', target: s.emphasis ? { game: s.emphasis } : undefined,
-        done: s.done === 'room' ? () => state.room === stepRoom(s, t) : s.done === 'look' ? () => !!ctx.target && `${ctx.target.kind}:${ctx.target.id}` === s.emphasis : s.done === 'task' ? () => state.tasks.includes(t.id) : undefined,
+        done: s.done === 'room' ? () => state.room === stepRoom(s, t) || (s.past || []).includes(state.room) : s.done === 'look' ? () => !!ctx.target && `${ctx.target.kind}:${ctx.target.id}` === s.emphasis : s.done === 'item' ? () => state.inv.includes(String(s.emphasis || '').replace(/^item:/, '')) : s.done === 'task' ? () => state.tasks.includes(t.id) : undefined,
       })),
     });
+  }
+  // 1.48.0 tasks.json steps[].byRoom: { ROOM: 'text' } - two ways to the same place: the step says what to do on the way you took (minase: the chase)
+  function stepByRoom(t) {
+    if (!guide || !t.steps.some((s) => s.byRoom)) return;
+    let ch = false;
+    t.steps.forEach((s, i) => { if (!s.byRoom || !guide.steps[i]) return; const v = kt(s.byRoom[state.room] || s.text); if (guide.steps[i].title !== v) { guide.steps[i].title = v; ch = true; } });
+    if (ch) guide.render();
   }
   ctx.refreshGuide = refreshGuide;
   for (const ev of ['game:start', 'task:start', 'task:abort', 'task:done', 'stage:up', 'door:open', 'item:pickup', 'item:given', 'player:room', 'player:respawn']) bus.on(ev, () => setTimeout(refreshGuide, 0));
@@ -933,7 +967,7 @@ export function createGame(cfg) {
     dying = true;
     const D = { ...(manifest.deaths.default || {}), ...(manifest.deaths[reason] || {}) };
     bus.emit('player:dead', { reason });
-    try { await ctx.hold(() => cfg.mods.moments.showDeath(ctx, D.text || 'つかまりました。', D.sub || '最後の場所から、やり直します。', D)); ctx.respawn(); } finally { dying = false; }
+    try { await ctx.hold(() => cfg.mods.moments.showDeath(ctx, kt(D.text || 'つかまりました。'), kt(D.sub || '最後の場所から、やり直します。'), D)); ctx.respawn(); } finally { dying = false; }
     safe(() => fp.lock());
   };
   ctx.teleport = (target) => { // debug and tests: a room id or { x, z, yaw, floor }
@@ -994,11 +1028,15 @@ export function createGame(cfg) {
   const gate = controls.gate || {};
   const GATE = { run: ['走れるようになりました', 'Shift', '［走る］'], crouch: ['しゃがめるようになりました', 'C', '［しゃがむ］'], light: ['懐中電灯が使えるようになりました', 'F', '［灯り］'], hide: ['隠れられるようになりました', '隠れ場所で E', '隠れ場所をタップ'] };
   ctx.controlOpen = (k) => !gate[k] || ctx.levelIndex(gate[k]) <= prog.index;
-  const notYet = () => ui.say(esc(controls.gateText || 'いまは、まだ使えません。先に、いまの目的を進めましょう。'), 3, { urgent: true });
+  // 1.41.2 (出口はこちらです 1.5.0 「[E] 隠れる と出るのに、押すと『まだ使えません』」): the reason is said per control (game.json
+  // controls.gateText: a string for all, or { hide, run, light, crouch }); the hide prompt says it too, without [E] (monster-std.js)
+  const GATE_WHY = { hide: 'まだ、隠れる時ではない。何かに追われたら、ここに隠れられる。' };   // wording-ok: the protagonist's own thought (ui.say band)
+  const gateWhy = ctx.controlWhy = (k) => (controls.gateText && typeof controls.gateText === 'object' ? controls.gateText[k] : typeof controls.gateText === 'string' ? controls.gateText : null) || GATE_WHY[k] || 'いまは、まだ使えません。先に、いまの目的を進めましょう。';
+  const notYet = (k) => ui.say(esc(gateWhy(k)), 3, { urgent: true });
   ctx.controlNotYet = notYet;
   if (gate.run) { const run0 = fp.running.bind(fp); fp.running = () => run0() && ctx.controlOpen('run'); }
-  if (gate.crouch) { const c0 = ctx.setCrouch; ctx.setCrouch = (on) => (on && !ctx.controlOpen('crouch') ? notYet() : c0(on)); }
-  if (gate.light) { const l0 = ctx.setLight; ctx.setLight = (on) => (on && !ctx.controlOpen('light') ? notYet() : l0(on)); }
+  if (gate.crouch) { const c0 = ctx.setCrouch; ctx.setCrouch = (on) => (on && !ctx.controlOpen('crouch') ? notYet('crouch') : c0(on)); }
+  if (gate.light) { const l0 = ctx.setLight; ctx.setLight = (on) => (on && !ctx.controlOpen('light') ? notYet('light') : l0(on)); }
   // 1.17.0: the opened control is shown as a big key card (js/control-help.js), not a toast that passes unread (水無瀬病院 #17 / #22)
   void GATE; installControlHelp(ctx);
 
@@ -1035,6 +1073,24 @@ export function createGame(cfg) {
   // guiding the player (standard 1.13, js/guidance.js): ctx.lookTo, task "reach" / when(), game.json "pointer" and "hud"
   const guidance = installGuidance(ctx, { manifest, tasks, plan: wdef ? null : plan, stationPos, taskReg: (id) => ext.reg.task.get(id), reachOk: (t) => ctx.levelIndex(t.stage) <= prog.index && (t.needs || []).every((n) => state.tasks.includes(n)) });
   systems.push({ id: 'guidance', def: { update: (dt, c, active) => guidance.update(dt, active) }, inst: null });
+  // 1.44.0 (出口はこちらです 2026-11-29 (1.6.0) #6 「追跡開始の瞬間に完了通知 3 つ・懐中電灯の解放カード・STEP カードが重なって怖さが薄れる」): while a monster
+  // chases (ctx.fxState.chasing, or danger over 0.75) the HUD keeps to the minimum: <html data-gf-chase>, the notices wait (lane.hold, their time
+  // kept), a control hint that comes now waits in its queue, the STEP card and the control card hide, the goal chip stays as one dim line. 1.5 s
+  // after the chase it all comes back. game.json "hud": { "chaseQuiet": false } turns it off. ctx.chaseQuiet; bus 'hud:chase' { on }.
+  if ((manifest.hud || {}).chaseQuiet !== false) {
+    // 1.44.2: the moment a monster comes in (one more of them active) counts too, for 6 s - the chase of a story often starts with the
+    // monster's entrance, before it has seen the player (deguchi 1.7.0 live: the notices of the task that let it in stayed up)
+    let on = false, off = 0, inBefore = 0;
+    systems.push({ id: 'chase-quiet', def: { update: (dt, c, active) => {
+      const L = (ctx.monsters && ctx.monsters.list) || [], inNow = L.filter((m) => m.ai && m.ai.active).length;
+      if (inNow > inBefore && active) off = Math.max(off, 6); inBefore = inNow;
+      const f = ctx.fxState || {}, now = !!((active && (f.chasing || (f.danger || 0) > 0.75)) || ctx.chaseQuietTest);   // chaseQuietTest: check-playtest P75
+      if (now) off = Math.max(off, 1.5); else if (off > 0) off -= dt;
+      const want = now || off > 0; if (want === on) return; on = want; ctx.chaseQuiet = on;
+      if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-gf-chase', on);
+      lane.hold(on); bus.emit('hud:chase', { on });
+    } }, inst: null });
+  }
   // game.json "thoughtVoices": "assets/voice/list.json" (standard 1.13): a thought line with a recording in the list ({ key: { text, file, sec } }) is spoken, and stays up at least as long
   let thoughtVoices = null, thoughtNode = null;
   if (manifest.thoughtVoices && typeof fetch !== 'undefined') fetch(manifest.thoughtVoices).then((r) => (r.ok ? r.json() : {})).then((j) => { thoughtVoices = Object.fromEntries(Object.values(j).map((v) => [v.text, v])); }).catch(() => {});
@@ -1124,13 +1180,16 @@ ${it.desc}` : ''}`, ...(it.photo ? { img: it.photo } : {}) };
         Object.assign(state, { inv: snap.inv || [...startInv], docsRead: snap.docsRead || [], doors: snap.doors || [], visited: snap.visited || [] });
         prog.restore(snap.prog);
         state.tasks = [...(snap.tasks || [])]; state.flags = [...(snap.flags || [])];
-        for (const id of state.doors) { const d = world.doors.get(id); if (d && d.open() && d.snap) d.snap(); }   // a restored door is already open (no swing on load)
         unremoveSince(snap.gone);
         for (const id of state.inv) remove('item', id);
         for (const k of snap.gone || []) { const [kind, ...r] = k.split(':'); remove(kind, r.join(':')); }
         if (snap.pos) { placeCamera(snap.pos.x, snap.pos.z, snap.pos.floor || 0); fp.yaw = snap.pos.yaw || 0; }
         ctx.checkpoint = snap.cp ? { ...snap.cp } : snap.pos ? { x: snap.pos.x, z: snap.pos.z, yaw: snap.pos.yaw || 0, floor: snap.pos.floor || 0 } : { ...world.spawn, floor: world.spawn.floor || 0 };
       } else { ctx.checkpoint = { ...world.spawn, floor: world.spawn.floor || 0 }; if (!o.keepSave && !TEST_MODE) store.clear(); }
+      // 1.40.1 (夜勤明けの街 2026-11-28 #1 「セーブはその断面をしっかり保存して…死んで戻るとドアがあいていたりして」): every door is put back as the save
+      // has it - open if the save has it open, SHUT if it was opened after the save (before, only the saved ones were opened, and a door opened
+      // since stayed open after a death back to the save). A new game shuts them all. No swing, no event (the games' restore runs after this).
+      for (const [id, d] of world.doors) { if (!d.mesh || d.barrier) continue; const want = state.doors.includes(id); if (want && !d.isOpen) d.open(); else if (!want && d.isOpen) d.close(); if (d.snap) d.snap(); }
       for (const p of ext.reg.persist.list()) p.restore(resume ? (snap.ext && snap.ext[p.id]) ?? null : null, ctx, { ...o, resume, saved: resume ? snap : null });
       title.classList.add('hidden'); hud.classList.remove('hidden'); state.started = true; applyInput();
       // ?scene=<id> (standard 1.12): a known scene of ext.registerTestScenes runs after game:start; an unknown one says so and starts from the beginning

@@ -1,4 +1,4 @@
-/* game-kit 2007485a: js/recipes.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: js/recipes.js — edit in game-kit and run tools/kit-sync.js */
 // The recipes of the standard, switched on from game.json "recipes" (standard 1.5; pure side + docs in js/recipes-data.js):
 //   props       plan.furniture[] { kind, x, z, rot, args, opts } -> js/props.js / js/env-props.js objects in the world, with colliders
 //   openables   props with userData.drawers (lockers, fridges, cabinets): [E] opens / closes, the state is saved (ext.openables)
@@ -37,7 +37,7 @@ export function measureProps(ctx, localBox) {
 
 export async function installRecipes(ctx, cfg = {}) {
   const mods = {};   // the parts are imported only for the switches that are on
-  if (cfg.props || cfg.openables) { mods.P = await import('./props.js'); mods.E = await import('./env-props.js'); mods.propColliders = (await import('./prop-batch.js')).propColliders; }
+  if (cfg.props || cfg.openables) { mods.P = await import('./props.js'); mods.E = await import('./env-props.js'); mods.propColliders = (await import('./prop-batch.js')).propColliders; mods.seatTopLooks = (await import('./station-looks.js')).seatTopLooks; }
   if (cfg.openables) mods.Openables = (await import('./openables.js')).Openables;
   if (cfg.textures) mods.TextureLibrary = (await import('./texture-library.js')).TextureLibrary;
   if (cfg.ambience) mods.Ambience = (await import('./ambience.js')).Ambience;
@@ -96,6 +96,7 @@ export async function installRecipes(ctx, cfg = {}) {
         parts.forEach((p, i) => { try { const id = `${f.id}:${i}`; op.add(id, [p]); p.obj.userData.interact = { kind: 'openable', id }; world.interactables.push(p.obj); api.props.set(id, obj); } catch { /* nothing opens */ } });
       }
     }
+    if (mods.seatTopLooks) try { mods.seatTopLooks(world, plan); } catch (e) { console.warn(`recipes.props: seating the station looks: ${e.message}`); }   // 1.42.0 (P71): top looks on the furniture under them
     if (op) {
       ext.registerInteract('openable', { prompt: (o) => (op.isOpen(o.id) ? '[E] 閉める' : '[E] 開ける'), run: (o) => { const r = op.toggle(o.id); if (typeof r === 'string') ctx.ui.say(r); } });
       ext.registerPersist('openables', { serialize: () => op.state(), restore: (j) => op.restore(j || {}) });

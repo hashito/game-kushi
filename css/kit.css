@@ -1,4 +1,4 @@
-/* game-kit 795fc9be: css/kit.css — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: css/kit.css — edit in game-kit and run tools/kit-sync.js */
 /* game-kit: shared styles for first-person browser games (windows, HUD, buttons, touch controls,
    status chips, steppers, kanban, app-like software screens, tabs, stamps, share buttons; at the end
    progression pg-*, sim UI nt-/tb-/dl-/ch-*, journal jr-* / stream veil st-* / hiding hd-*, chat cx-*).
@@ -2735,6 +2735,8 @@ body.touch .hb-tab { min-height: var(--gf-hit, 44px); } /* (U13) the notebook's 
 .ms-photo { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; }
 .ms-r { cursor: pointer; }
 /* legend */
+.ms-key-next { border-radius: 50%; background: var(--gf-map-next, #d89a1c); }
+@media (max-width: 640px), (max-height: 520px) { .ms-view { padding-right: 56px; } }   /* 1.48.0: the buttons stand beside the map, not on its rooms */
 .ms-key { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85em; color: var(--gf-text, #222); }
 .ms-key li { display: inline-flex; align-items: center; gap: 5px; }
 .ms-k { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
@@ -2743,10 +2745,11 @@ body.touch .hb-tab { min-height: var(--gf-hit, 44px); } /* (U13) the notebook's 
 @media (max-height: 520px) {
   .ms-wrap { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--gf-space-1, 4px) 0; }
   .ms-wrap > * { grid-column: 1 / -1; }
-  .ms-wrap > .ms-tabs { grid-column: 1; grid-row: 2; flex-direction: column; flex-wrap: nowrap; overflow-y: auto; margin-right: var(--gf-space-1, 4px); }
-  .ms-wrap > .ms-view { grid-column: 2; grid-row: 2; }
+  .ms-wrap > .ms-tabs { grid-column: 1 / -1; grid-row: 1; flex-direction: row; flex-wrap: nowrap; }   /* 1.48.0: the floors above, the map the whole width */
+  .ms-wrap > .ms-view { grid-column: 1 / -1; grid-row: 2; }
   .ms-wrap > .ms-tabs[hidden] + .ms-view { grid-column: 1 / -1; }
-  .ms-key { display: none; }
+  .ms-key { position: absolute; right: 60px; top: 4px; margin: 0; flex-direction: column; gap: 0; font-size: 11px; padding: 2px 6px; background: var(--gf-surface-2, #f4efe2); border-radius: 6px; pointer-events: none; }
+  .ms-key li:not(:first-child):not(:last-child) { display: none; }   /* 1.48.0: where you are and the next place stay explained */
   .ms-info { position: absolute; left: var(--gf-space-2, 8px); bottom: var(--gf-space-2, 8px); max-width: 55%; z-index: 1; }
 }
 .ms-bg { fill: transparent; }
@@ -2821,6 +2824,7 @@ body.touch .hb-tab { min-height: var(--gf-hit, 44px); } /* (U13) the notebook's 
 .tm { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .tm-tabs { flex: none; display: flex; gap: var(--gf-space-1, 4px); padding: var(--gf-space-2, 8px) var(--gf-win-pad, 16px) 0; border-bottom: 2px solid var(--gf-border, var(--line, #e2d8c0)); overflow-x: auto; scrollbar-width: none; }
 .tm-tab { position: relative; flex: none; min-height: var(--gf-hit, 44px); display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; background: transparent; color: var(--gf-text-dim, var(--dim, #5a5a4a)); font: inherit; cursor: pointer; margin-bottom: -2px; }
+/* 1.48.0 */ .tm-sb { display: none; }
 .tm-tab:hover { background: var(--gf-surface-2, #f6f0e0); }
 .tm-tab.on { background: var(--gf-surface, #fff); color: var(--gf-accent, #2f5e46); font-weight: 700; border-color: var(--gf-border, #e2d8c0); border-bottom: 2px solid var(--gf-surface, #fff); }
 .tm-badge { min-width: 1.4em; padding: 0 5px; border-radius: 10px; background: var(--gf-badge-bg, #b3261e); color: var(--gf-badge-text, #fff); font-style: normal; font-size: 0.72em; font-weight: 700; line-height: 1.5; text-align: center; }
@@ -2832,8 +2836,9 @@ body.touch .hb-tab { min-height: var(--gf-hit, 44px); } /* (U13) the notebook's 
 .tm-empty { color: var(--gf-text-dim, var(--dim)); padding: var(--gf-space-4, 16px); margin: 0; }
 .tm-hud { position: relative; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: var(--gf-radius, 10px); border: 1px solid var(--gf-border, var(--line)); background: var(--gf-surface, var(--panel)); color: var(--gf-text, var(--ink)); font: inherit; cursor: pointer; pointer-events: auto; }
 .tm-dot { position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--gf-danger, #c0502a); }
-@media (max-width: 640px) { .tm-tab { padding: 0 10px; } .tm-tab:not(.on) .tm-lb { display: none; } .tm-tabs { padding-left: var(--gf-space-2, 8px); padding-right: var(--gf-space-2, 8px); } .tm-content, .wm-body { padding: var(--gf-space-3, 12px); } }
-@media (max-height: 520px) { .tm-tab { padding: 0 10px; } .tm-tab:not(.on) .tm-lb { display: none; } .tm-tabs { padding-left: var(--gf-space-2, 8px); padding-right: var(--gf-space-2, 8px); } }   /* a landscape phone: inactive tabs are icons too, so 言葉の記録 is not cut off at the right (tekkyo, urakawa) */
+@media (max-width: 640px) { .tm-tab { padding: 3px 7px; flex: 1 1 auto; justify-content: center; flex-direction: column; gap: 1px; } .tm-tab .tm-lb { display: none; } .tm-sb { display: block; font-size: 11px; line-height: 1.2; white-space: nowrap; } .tm-tab .tm-badge { position: absolute; top: 2px; right: 2px; } .tm-tabs { padding-left: var(--gf-space-2, 8px); padding-right: var(--gf-space-2, 8px); } .tm-content, .wm-body { padding: var(--gf-space-3, 12px); } }
+@media (max-height: 520px) { .tm-tab { padding: 3px 7px; flex: 1 1 auto; justify-content: center; flex-direction: column; gap: 1px; } .tm-tab .tm-lb { display: none; } .tm-sb { display: block; font-size: 11px; line-height: 1.2; white-space: nowrap; } .tm-tab .tm-badge { position: absolute; top: 2px; right: 2px; } .tm-tabs { padding-left: var(--gf-space-2, 8px); padding-right: var(--gf-space-2, 8px); } }   /* a landscape phone: inactive tabs are icons too, so 言葉の記録 is not cut off at the right (tekkyo, urakawa) */
+@media (max-width: 440px) { .tm-tabs { padding-left: 6px; padding-right: 6px; gap: 2px; } .tm-tab { flex: 1 1 0; min-width: 0; padding: 3px 2px; } }   /* 1.48.3: seven tabs fit a 390 px phone (the last one was off screen) */
 
 /* pause menu */
 .pm { display: flex; flex-direction: column; gap: var(--gf-space-3, 12px); width: 100%; max-width: 520px; margin: 0 auto; padding: var(--gf-space-2, 8px) 0; }
@@ -3111,6 +3116,8 @@ html[data-gf-no-flash="1"] .wm-layer { animation: none; }
 .gf-talk-img--kept { opacity: .72; filter: saturate(.75); }   /* the last picture, kept under a line without one (no jump) */
 .gf-talk-row { display: flex; gap: var(--gf-space-3, 12px); align-items: flex-start; }
 .gf-talk-face { flex: none; width: clamp(84px, 22%, 150px); aspect-ratio: 2 / 3; object-fit: cover; object-position: top; border: 1px solid var(--gf-border, rgba(255,255,255,.2)); border-radius: var(--gf-radius, 4px); }
+.gf-talk-face--none { display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.05); color: var(--gf-text-dim, #b8b4a8); font-size: 1.7em; letter-spacing: 0; }   /* 1.41.0: a speaker without a picture keeps the face column (the words start at one x) */
+.gf-talk-face--none span { opacity: .7; }
 .gf-talk-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gf-space-2, 8px); }
 .gf-talk-img + .gf-talk-row .gf-talk-face { width: clamp(64px, 14%, 96px); }
 .gf-talk-img:has(+ .gf-talk-row) { max-height: 22vh; }   /* a scene picture with a face under it: both fit without scrolling */
@@ -3196,6 +3203,9 @@ body.gf-warming .wm-layer, body.gf-warming .rn-wrap, body.gf-warming #mg, body.g
 .mgx-radio.warm .mgx-radio-needle { box-shadow: 0 0 5px #ff5a40; }  /* pair-ok */
 .mgx-radio-knob { --a: 0deg; position: relative; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6a6e70, #1a1c1e); border: 3px solid #2a2e30; box-shadow: 0 4px 10px rgba(0,0,0,0.5); cursor: grab; touch-action: none; transform: rotate(var(--a)); }  /* pair-ok */
 .mgx-radio-knob i { position: absolute; left: 50%; top: 8px; width: 6px; height: 30px; margin-left: -3px; background: #e8e0c8; border-radius: 3px; }  /* pair-ok */
+/* 1.39.2 (水無瀬病院 第 5 回 #4 「無線機合わせるつまみはまるで良い」): the knob stays a round dial with a grip ring in every style - a dot game's
+   "no rounded corners" rule (:root[data-dot] * { border-radius: 0 !important }) had made it a square plate that turned like a card */
+:root .mgx-radio-knob, :root[data-dot] .mgx-radio-knob { border-radius: 50% !important; background: radial-gradient(circle at 50% 50%, #3a3e40 0 52%, transparent 53%), repeating-conic-gradient(#4a4e50 0 6deg, #222527 6deg 12deg) !important; }  /* pair-ok: a knob */
 .mgx-radio-knob:focus-visible { outline: 3px solid var(--gf-accent, #3a7a5a); outline-offset: 4px; }
 .mgx-trace { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .mgx-trace svg { width: min(420px, 100%); height: auto; aspect-ratio: 400 / 260; border: 1px solid var(--gf-border-strong, #b8b0a0); border-radius: 6px; background: #f2ead6; touch-action: none; }  /* pair-ok: paper */
@@ -3242,7 +3252,22 @@ body.gf-warming .wm-layer, body.gf-warming .rn-wrap, body.gf-warming #mg, body.g
 .mgx-sort-empty { color: var(--gf-text-dim); align-self: center; }
 .mgx-sort-bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
 .mgx-sort-bin { display: flex; flex-direction: column; gap: 4px; align-items: center; min-height: 92px; padding: 10px 8px; border: 2px dashed var(--gf-border-strong, #b8b0a0); border-radius: 8px; background: transparent; color: var(--gf-text); font: inherit; cursor: pointer; }
-.mgx-sort-in { font-size: 0.8em; color: var(--gf-text-dim); }
+.mgx-sort-in { font-size: 0.8em; color: var(--gf-text-dim); display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+/* 1.40.1 sort-items: pictures, what each thing and place is, the line of what to do now */
+.mgx-sort-now { margin: 0; text-align: center; color: var(--gf-text); line-height: 1.5; min-height: 4.5em; }   /* 1.40.4: three lines kept, a longer line does not push the items (P36) */
+.mgx-sort-now b { color: var(--gf-text); }
+.mgx-sort-count { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: var(--gf-surface-2, #ece6d6); color: var(--gf-text); font-size: 0.86em; }
+.mgx-sort-item { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; max-width: 150px; }
+.mgx-sort-item small { font-size: 0.74em; color: var(--gf-text-dim); line-height: 1.3; }
+.mgx-sort-item.has-pic { padding: 6px 8px 8px; }
+.mgx-sort-pic { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: 4px; image-rendering: pixelated; pointer-events: none; }
+.mgx-sort-bdesc { font-size: 0.76em; color: var(--gf-text-dim); line-height: 1.3; }
+.mgx-sort-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px 1px 2px; border-radius: 10px; background: var(--gf-surface-2, #ece6d6); color: var(--gf-text); font-style: normal; }
+.mgx-sort-chip .mgx-sort-pic { width: 20px; height: 20px; border-radius: 50%; }
+.mgx-sort-bin.ready { border-color: var(--gf-accent, #3a7a5a); border-style: solid; }
+@media (max-width: 480px) { .mgx-sort-pic { width: 52px; height: 52px; } .mgx-sort-item { max-width: 112px; padding: 6px; } .mgx-sort-item small { display: none; } }
+/* 1.40.4: a short screen (a phone on its side) - smaller pictures, tighter bins, so the sort fits without scrolling */
+@media (max-height: 480px) { .mgx-sort { gap: 6px; } .mgx-sort-pic { width: 38px; height: 38px; } .mgx-sort-item { max-width: 120px; padding: 4px 6px; min-height: 0; } .mgx-sort-item small, .mgx-sort-bdesc { display: none; } .mgx-sort-bin { min-height: 52px; padding: 4px 6px; } .mgx-sort-tray { min-height: 40px; gap: 6px; } .mgx-sort-now { line-height: 1.3; font-size: 0.92em; min-height: 2.6em; } }
 /* standard 1.8.3: the frame's motion (open, message, miss, clear stamp, pips) and the skins (cfg.skin); ctx.calm / reduce motion: .mgx--calm */
 .mgx { animation: mgx-open 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 @keyframes mgx-open { from { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(0.97); } to { opacity: 1; transform: translateX(-50%); } }
@@ -3558,6 +3583,11 @@ body.gf-warming .wm-layer, body.gf-warming .rn-wrap, body.gf-warming #mg, body.g
 .mgx-sf-slot small { font-size: 0.78em; white-space: nowrap; }
 .mgx-sf-slot b { font-size: 1.15em; font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
 .mgx-sf-slot.now { border-color: var(--gf-accent, #3a7a5a); box-shadow: 0 0 0 2px var(--gf-accent, #3a7a5a); }  /* pair-ok */
+/* 1.39.17 (夜勤明けの街 #8): the 開ける button is quiet until the third number clicks, then it lights up and pulses (no auto-open) */
+.mgx-sf-open.mgx-quiet { opacity: 0.55; filter: saturate(0.4); }
+.mgx-sf-open.mgx-ready { /* pair-ok */ opacity: 1; filter: none; background: #ffc850; color: #1a1206; border-color: #fff0c0; font-weight: 800; box-shadow: 0 0 0 3px rgba(255, 200, 80, 0.55), 0 0 18px rgba(255, 190, 60, 0.85); animation: mgx-sf-ready 0.9s ease-in-out infinite; }
+@keyframes mgx-sf-ready { 50% { transform: scale(1.06); box-shadow: 0 0 0 5px rgba(255, 200, 80, 0.35), 0 0 28px rgba(255, 190, 60, 1); } }
+html[data-gf-no-flash] .mgx-sf-open.mgx-ready, html[data-gf-calm] .mgx-sf-open.mgx-ready { animation: none; }
 .mgx-sf-slot.heard { border-color: #d8a020; box-shadow: 0 0 0 2px #d8a020; }  /* pair-ok */
 .mgx-sf-slot.done { border-color: var(--gf-accent, #3a7a5a); }
 @media (max-width: 599px) { .mgx-st.mgx-sf { --st-h: clamp(150px, calc(100dvh - 480px), 320px); } }
@@ -3783,7 +3813,7 @@ body.touch #say.on { pointer-events: auto; }   /* a tap on the thought band open
    the ring, the buttons or the shutter */
 .mgx-photo-read { height: calc(3em + 12px); overflow-y: auto; align-content: flex-start; }
 .mgx:has(.mgx-photo) .mgx-msg { height: 3.4em; overflow-y: auto; }
-.ms-pin--next { fill: var(--gf-danger, #d0603a); }
+.ms-pin--next { fill: var(--gf-map-next, #d89a1c); }
 /* 1.22.0: a dot thumbnail (inventory-ui setItemThumbs) is shown whole and sharp */
 .iv-dotthumb { background-size: contain !important; background-repeat: no-repeat; background-position: center; image-rendering: pixelated; }
 /* 1.25.2 code-drums with choices (鏡屋 the storehouse lock): one row per place - its clue, then the numbers to pick from */
@@ -3968,6 +3998,8 @@ body.touch #say.on { pointer-events: auto; }   /* a tap on the thought band open
 .mgx.mgx--photo-full .mgx-photo-read span { background: rgba(0, 0, 0, 0.6); }  /* pair-ok */
 .mgx.mgx--photo-full .mgx-msg { position: absolute; z-index: 3; left: 0; right: 0; bottom: 196px; margin-inline: auto; transform: none; width: fit-content; max-width: calc(100% - 24px); height: auto; margin-block: 0; padding: 4px 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.62); color: #f4efe4; overflow: visible; }  /* pair-ok: centred by margins (the line's 'in' animation moves it with transform) */
 .mgx.mgx--photo-full .mgx-msg:empty { display: none; }
+/* 1.46.5 (鏡屋, P24): the 1.37.0 held box (contain: size) has no size of its own here, where the line is as large as its text: on a phone the message was cut */
+@media (max-width: 560px) { .mgx.mgx--photo-full .mgx-msg { contain: none; max-height: none; overflow: visible; } }
 .mgx.mgx--photo-full .mgx-photo-pad { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; width: auto; margin: 0; padding: 18px max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "stick gauges shutter"; align-items: end; gap: 12px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5)); pointer-events: none; }  /* pair-ok */
 .mgx.mgx--photo-full .mgx-photo-pad > * { pointer-events: auto; }
@@ -4044,3 +4076,8 @@ body.touch #say.on { pointer-events: auto; }   /* a tap on the thought band open
   .gf-bl-go { justify-self: center; }
   .gf-bl-line { font-size: 15px; line-height: 1.6; }
 }
+
+/* 1.44.0 (出口はこちらです 2026-11-29 (1.6.0) #6): in a chase the HUD keeps to the minimum - no STEP card, no control card, the goal chip one dim line */
+html[data-gf-chase] #gf-ch, html[data-gf-chase] .sg-wrap { display: none !important; }
+html[data-gf-chase] #hud-left { opacity: 0.45; transition: opacity 0.3s; }
+html[data-gf-chase] #hud-left > :not(.pg-hud) { display: none !important; }

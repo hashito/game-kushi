@@ -1,4 +1,4 @@
-/* game-kit 0641622: js/tab-menu.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: js/tab-menu.js — edit in game-kit and run tools/kit-sync.js */
 // The TAB MENU of the standard UI shell (rule U20): one window (js/win-manager.js) with the tabs
 // 所持品 / 目標とタスク / 気になること・写真 / 地図 (+ the game's own tabs via registerTab). Tab key or the HUD button opens it,
 // Q / R or ← → switch tabs, each tab shows a badge (new items, unseen notes). The tasks are IN the tab menu (not only behind
@@ -23,6 +23,7 @@ import { icon, iconOrText } from "./icons.js";
 import { gfRegister, gfEmit, gfOk, gfFail, gfUnknown } from "./gf-test.js";
 
 export const TM_LABELS = { title: "メニュー", items: "所持品", tasks: "目標とタスク", notes: "気になること・写真", map: "地図", noMap: "地図はまだ使えません。", noTasks: "いまのタスクはありません。", info: "Tab か Esc で閉じます。Q と R、または ← → でタブを切り替えます。↓ で中身に進みます。", hud: "メニュー" };
+export const TM_SHORT = { recap: "あらすじ", reads: "読み物", log: "記録", tasks: "やること", items: "持ち物", notes: "気になる", saylog: "言葉", map: "地図" };   // 1.48.0: under the icon on a phone (two books and two lenses side by side said nothing)
 export const TM_ICONS = { items: "items", tasks: "tasks", notes: "notes", map: "map" }; // icon names (js/icons.js); a game tab may pass an icon name or any text
 
 // the id of the tab `step` away (wraps); unknown current = first (pure)
@@ -195,7 +196,7 @@ export function createTabMenu(o = {}) {
     nav.innerHTML = tabs
       .map((t) => {
         const n = badgeValue(t);
-        return `<button type="button" role="tab" class="tm-tab${t.id === active ? " on" : ""}" data-tm="${esc(t.id)}" aria-label="${esc(t.label)}" title="${esc(t.label)}" aria-selected="${t.id === active}" tabindex="${t.id === active ? 0 : -1}">${t.icon ? `<span class="tm-ic" aria-hidden="true">${iconOrText(t.icon, { size: 22 })}</span>` : ""}<span class="tm-lb">${esc(t.label)}</span><i class="tm-badge${n === 1 ? " dot" : ""}"${n ? "" : " hidden"}>${n > 1 ? n : ""}</i></button>`;
+        return `<button type="button" role="tab" class="tm-tab${t.id === active ? " on" : ""}" data-tm="${esc(t.id)}" aria-label="${esc(t.label)}" title="${esc(t.label)}" aria-selected="${t.id === active}" tabindex="${t.id === active ? 0 : -1}">${t.icon ? `<span class="tm-ic" aria-hidden="true">${iconOrText(t.icon, { size: 22 })}</span>` : ""}<span class="tm-lb">${esc(t.label)}</span><span class="tm-sb" aria-hidden="true">${esc(t.short || TM_SHORT[t.id] || (t.label.length <= 4 ? t.label : ""))}</span><i class="tm-badge${n === 1 ? " dot" : ""}"${n ? "" : " hidden"}>${n > 1 ? n : ""}</i></button>`;
       })
       .join("");
     if (hadFocus) nav.querySelector(".tm-tab.on")?.focus({ preventScroll: true });

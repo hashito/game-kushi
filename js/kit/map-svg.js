@@ -1,4 +1,4 @@
-/* game-kit 795fc9be: js/map-svg.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: js/map-svg.js — edit in game-kit and run tools/kit-sync.js */
 // SVG floor map (rule U18 of docs/3d-game-rules.md). Game-agnostic: the input is the plan.json used by js/plan-check.js
 // (rooms / doors / stations; x east, z toward the bottom of the map, metres) plus runtime state.
 // Floors as tabs, room names, corridors, doors (locked ones marked), stairs, the player marker with heading,
@@ -64,7 +64,8 @@ export const MAP_SVG_CSS = `
 .ms-station{fill:#c33}
 .ms-pin{fill:var(--gf-accent,#e8a040);stroke:#fff;stroke-width:1.5}
 .ms-pin--item{fill:var(--gf-ok,#2e7a4a)}
-.ms-pin--next{fill:var(--gf-danger,#d0603a)}
+.ms-pin--next{fill:var(--gf-map-next,#d89a1c)}
+.ms-key-next{width:12px;height:12px;border-radius:50%;background:var(--gf-map-next,#d89a1c);border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .ms-player{fill:var(--gf-accent,#3a7a5a);stroke:#fff;stroke-width:1.5}
 .ms-player-ring{fill:none;stroke:var(--gf-accent,#3a7a5a);stroke-width:1.5;opacity:.5}
 .ms-label,.ms-stairs-t,.ms-station-t,.ms-start,.ms-pin-t,.ms-legend,.ms-ruler{font-family:var(--gf-font,system-ui,"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif);font-weight:600;paint-order:stroke;stroke:var(--gf-surface,#fff);stroke-width:3px;stroke-linejoin:round}
@@ -265,7 +266,7 @@ export function zoomAt(v, w, h, factor, px, py) {
 }
 
 // ---- DOM ------------------------------------------------------------------------------------------------------
-export const MAP_KEY = { title: "記号の意味", me: "いまいる場所", door: "ドア", lock: "鍵がかかっている", pin: "印" };
+export const MAP_KEY = { title: "記号の意味", me: "いまいる場所", door: "ドア", lock: "鍵がかかっている", pin: "印", next: "次に行く所" };
 export function createMapSvg(cfg) {
   const KEY = { ...MAP_KEY, ...(cfg.key || {}) }; // the legend of the marker meanings (colour is only for markers; room names are plain text)
   const { plan, container, getState = () => ({}), onRoom, onSelect, photo, scale = 16, names = "all", calm = false, floorNames = null, autoFit = true } = cfg;
@@ -273,7 +274,7 @@ export function createMapSvg(cfg) {
   const floors = floorsOf(plan);
   const root = document.createElement("div");
   root.className = "ms-wrap" + (calm ? " ms-calm" : "");
-  root.innerHTML = `<div class="ms-tabs" role="tablist"></div><div class="ms-view"><div class="ms-ctl"><button type="button" class="ms-btn" data-a="in" aria-label="拡大">＋</button><button type="button" class="ms-btn" data-a="out" aria-label="縮小">－</button><button type="button" class="ms-btn" data-a="me" aria-label="現在地">◎</button></div></div><div class="ms-info" aria-live="polite"></div><ul class="ms-key" aria-label="${KEY.title}"><li><i class="ms-k ms-k-me"></i>${KEY.me}</li><li><i class="ms-k ms-k-door"></i>${KEY.door}</li><li><i class="ms-k ms-k-lock"></i>${KEY.lock}</li><li><i class="ms-k ms-k-pin"></i>${KEY.pin}</li></ul>`;
+  root.innerHTML = `<div class="ms-tabs" role="tablist"></div><div class="ms-view"><div class="ms-ctl"><button type="button" class="ms-btn" data-a="in" aria-label="拡大">＋</button><button type="button" class="ms-btn" data-a="out" aria-label="縮小">－</button><button type="button" class="ms-btn" data-a="me" aria-label="現在地">◎</button></div></div><div class="ms-info" aria-live="polite"></div><ul class="ms-key" aria-label="${KEY.title}"><li><i class="ms-k ms-k-me"></i>${KEY.me}</li><li><i class="ms-k ms-k-door"></i>${KEY.door}</li><li><i class="ms-k ms-k-lock"></i>${KEY.lock}</li><li><i class="ms-k ms-k-pin"></i>${KEY.pin}</li><li><i class="ms-k ms-key-next"></i>${KEY.next}</li></ul>`;
   const tabs = root.querySelector(".ms-tabs"), view = root.querySelector(".ms-view"), info = root.querySelector(".ms-info");
   container.appendChild(root);
   let floor = floors[0], userFloor = null, sel = null, vw = 1, vh = 1, v = { zoom: 1, x: 0, y: 0 }, svgEl = null, lastPlayerFloor = null;
@@ -354,7 +355,14 @@ export function createMapSvg(cfg) {
   // centre the view on the player, or on the floor when the player is on another floor
   function viewOn(z) {
     const p = curState().pos, here = p && (p.floor || 0) === floor, b = floorBounds(plan, floor);
-    const cx = here ? (p.x - b.x0) * scale : vw / 2, cy = here ? (p.z - b.z0) * scale : vh / 2;
+    let cx = here ? (p.x - b.x0) * scale : vw / 2, cy = here ? (p.z - b.z0) * scale : vh / 2;
+    // 1.48.0: the first view holds you and the next place, when both fit (minase: the next room was outside the picture)
+    const n = here && autoOn && (curState().pins || []).find((q) => q.next), nr = n && plan.rooms.find((r) => r.id === n.room);
+    if (nr && (nr.floor || 0) === floor) {
+      const nx = ((n.x ?? nr.x + nr.w / 2) - b.x0) * scale, ny = ((n.z ?? nr.z + nr.d / 2) - b.z0) * scale, pad = 5 * scale, fit = Math.min(vw / (Math.abs(nx - cx) + pad), vh / (Math.abs(ny - cy) + pad));
+      if (fit >= Math.max(1, z * 0.6)) { z = Math.min(z, fit);   // only while the rooms stay readable (a low phone screen kept the next room off: the rooms were specks)
+ cx = (cx + nx) / 2; cy = (cy + ny) / 2; }
+    }
     return clampView({ zoom: z, x: cx - vw / z / 2, y: cy - vh / z / 2 }, vw, vh);
   }
   if (typeof addEventListener === "function") addEventListener("resize", () => { rcCache = null; svgEl && applyView(); });

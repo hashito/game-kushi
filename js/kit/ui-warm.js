@@ -1,4 +1,4 @@
-/* game-kit 0641622: js/ui-warm.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: js/ui-warm.js — edit in game-kit and run tools/kit-sync.js */
 // Pre-paint of the standard UI (perf, docs/3d-stutter-guide.md "windows"): the FIRST open of a window costs 150-450 ms at 4x CPU even when its JS already ran once,
 // because style / layout, the web-font glyphs and the image decode only happen when something is really PAINTED. Opening a window behind the title without a frame
 // in between warms nothing. warmStandardUi() opens every standard window invisibly (body.gf-warming: opacity .001, no pointer events, no transitions), waits two real frames
@@ -110,4 +110,52 @@ export async function warmStandardUi(p = {}) {
     if (!had) body.classList.remove("gf-warming");
   }
   return { windows: n };
+}
+
+// 1.47.3 (コトリバコ 1.6.0): the browser builds a GPU pipeline the first time it paints each KIND of thing (a gradient in a rounded clip, a blurred shadow, large
+// glyphs, a filtered picture): with an empty shader cache (a first visit) that stops the whole page 1-3 s and shows in no long task. This paints a small sample of
+// every look the style sheets can ask for, once, nearly transparent above the title, and waits until the frames run evenly again. Opt-in, from a game's warm steps:
+//   ctx.warmSteps.push(() => warmStyles({ images: ['assets/img/x.jpg'] }))
+const PAINT = ["background-image", "background-color", "border", "border-top", "border-bottom", "border-left", "border-radius", "box-shadow", "text-shadow", "filter", "backdrop-filter", "outline", "clip-path", "mask-image", "color", "opacity", "mix-blend-mode", "font-style", "font-weight", "letter-spacing", "writing-mode", "text-decoration"];
+const SPECIAL = /gradient|shadow|filter|blur|radius|clip-path|mask|outline|writing-mode|blend/;
+export function paintStyles(sheets) {   // the distinct paint declarations of the style sheets (pure but for CSSOM): no url(), nothing invisible
+  const out = new Set();
+  const walk = (rules) => {
+    for (const r of rules || []) {
+      if (r.style && r.selectorText) {
+        const d = PAINT.map((k) => [k, r.style.getPropertyValue(k)]).filter(([k, v]) => v && !/url\(/.test(v) && !(k === "opacity" && Number(v) < 0.1));
+        const css = d.map(([k, v]) => `${k}:${v}`).join(";");
+        if (SPECIAL.test(css)) out.add(css);
+      }
+      if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+    }
+  };
+  for (const s of sheets || []) { try { walk(s.cssRules); } catch { /* another origin */ } }
+  return [...out];
+}
+export async function warmStyles({ images = [], batch = 0, max = 7000 } = {}) {
+  if (typeof document === "undefined" || typeof requestAnimationFrame !== "function") return { styles: 0 };
+  batch = batch || Math.max(40, Math.floor(innerWidth / 57) * Math.floor(innerHeight / 35));   // as many as the screen shows
+  const t0 = performance.now(), list = paintStyles(document.styleSheets), box = document.createElement("div");
+  box.setAttribute("aria-hidden", "true");
+  box.style.cssText = "position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;opacity:.012;will-change:opacity;display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px;font-size:15px";
+  const frame = () => new Promise((r) => { const t = setTimeout(r, 4000); requestAnimationFrame((n) => { clearTimeout(t); r(n); }); });
+  const calm = async () => { let even = 0, last = performance.now(); while (even < 2 && performance.now() - t0 < max) { await frame(); const n = performance.now(); even = n - last < 45 ? even + 1 : 0; last = n; } };
+  document.body.appendChild(box);
+  try {
+    // as it stands, then growing in / fading (a window that opens: drawn through a scale and a half-clear group), then square (a 50 % radius is a circle only there)
+    for (const move of ["", ";transform:scale(.97) translateY(2.5px);opacity:.6", ";width:26px;height:26px;font-size:12px"]) for (let i = 0; i < Math.max(1, list.length) && performance.now() - t0 < max; i += batch) {
+      box.replaceChildren(...list.slice(i, i + batch).map((css) => { const e = document.createElement("div"); e.style.cssText = `${css};width:54px;height:32px;box-sizing:border-box;overflow:hidden${move}`; e.textContent = "永A"; return e; }));
+      await calm();
+    }
+    // large letters, and pictures scaled into a rounded, darkened and a turned frame
+    const big = [20, 34, 56, 96].map((s) => { const e = document.createElement("div"); e.style.cssText = `font-size:${s}px;line-height:1.1;font-weight:${s > 40 ? 700 : 400};text-shadow:0 2px 14px rgba(0,0,0,.8)`; e.textContent = "永い夜"; return e; });
+    const pics = images.flatMap((src) => ["border-radius:6px", "filter:brightness(.8) saturate(.9);opacity:.6", "transform:rotate(1.5deg) scale(1.03)"].map((css) => { const e = document.createElement("img"); e.src = src; e.style.cssText = `width:220px;height:130px;object-fit:cover;${css}`; return e; }));
+    await Promise.race([Promise.all(pics.map((e) => e.decode().catch(() => 0))), new Promise((r) => setTimeout(r, 2500))]);
+    // line drawings (the icons): open, closed, dashed, filled, round
+    const svg = [16, 24, 48].map((n) => { const e = document.createElement("div"); e.innerHTML = `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5l9-2v18M13 5h6v15M3 20h18"/><path d="M6 9c3-5 9 4 12-1" stroke-dasharray="3 2"/><circle cx="10" cy="12" r="3"/><circle cx="16" cy="16" r="2" fill="#fff"/><path d="M4 4l5 2-3 4z" fill="#fff" stroke="none"/><rect x="5" y="14" width="8" height="5" rx="1.5"/></svg>`; return e; });
+    box.replaceChildren(...big, ...svg, ...pics);
+    await calm();
+  } finally { box.remove(); }
+  return { styles: list.length, ms: Math.round(performance.now() - t0) };
 }

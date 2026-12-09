@@ -1,4 +1,4 @@
-/* game-kit 0641622: js/monster-ai.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: js/monster-ai.js — edit in game-kit and run tools/kit-sync.js */
 // The standard monster's behaviour (rules S12, S20). Pure: no DOM, no THREE, runs in Node (tests, tools/check-escape.mjs).
 // The 3D body, the sounds and the screen effects are in js/monster-std.js; it feeds this class the player and reads { pos, yaw, state, visible }.
 //
@@ -254,6 +254,8 @@ export class MonsterAI {
 // The scripted near attack (S8, once): it walks to a spot, and if the player is in sight it comes up to `stop` metres, stares, and is gone
 // (a blackout). It never touches anyone. After this the monster is MonsterAI (S12/S20).
 //   const n = new NearAttack(nav, { from, target, stop: 2.2 });  n.update(dt, P) -> events: { type: 'near' | 'gone' | 'leave' }
+// 1.47 (コトリバコ 1.6.0): `leave: { x, z }` - after the stare it turns and walks off to that point at `leaveSpeed` and only then is gone, so the
+// player sees which way it went instead of a body that blinks out: 'near' -> 'away' (it turned) -> 'left' (it is out of sight or there).
 export class NearAttack {
   constructor(nav, o) {
     this.nav = nav; this.o = { speed: 1.0, stop: 2.2, sight: 9, stare: 2.6, ...o };
@@ -283,7 +285,11 @@ export class NearAttack {
     } else if (this.state === 'approach') {
       if (d <= this.o.stop) { this.state = 'near'; this.t = 0; this.events.push({ type: 'near' }); } else this.step(dt, [{ x: P.x, z: P.z }]);
     } else if (this.state === 'near') {
-      if (this.t >= this.o.stare) { this.state = 'gone'; this.events.push({ type: 'gone' }); this.done = true; this.visible = false; }
+      if (this.t >= this.o.stare && this.o.leave) { this.state = 'away'; this.t = 0; this.path = this.nav.path(this.pos, this.o.leave) || [this.o.leave]; this.pi = 0; this.events.push({ type: 'away' }); }
+      else if (this.t >= this.o.stare) { this.state = 'gone'; this.events.push({ type: 'gone' }); this.done = true; this.visible = false; }
+    } else if (this.state === 'away') {
+      const was = this.o.speed; this.o.speed = this.o.leaveSpeed || was; const there = this.step(dt, this.path); this.o.speed = was;
+      if (there || this.t > 14) { this.state = 'left'; this.events.push({ type: 'left' }); this.done = true; this.visible = false; }
     }
     return this.events;
   }

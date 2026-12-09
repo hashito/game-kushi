@@ -1,4 +1,4 @@
-/* game-kit 3f971a9: js/moments.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: js/moments.js — edit in game-kit and run tools/kit-sync.js */
 // Full-screen moments that are not windows (standard 1.12, from 五人分の朝). From an ext module: import { fade, showDeath, ... } from '../kit/moments.js'
 // (node tools/kit-sync.js <game> moments). Every one waits for the player's button and honours calm mode / reduced motion / ?qa.
 //   fade(ctx, fn)                    black out, run fn (move the player), come back
@@ -10,10 +10,10 @@ export { dizzy, collapse, wake } from './body-fx.js';
 const CSS = `
 .gf-mo-cover{position:fixed;inset:0;z-index:1000;background:#000;opacity:0;transition:opacity .45s ease;pointer-events:auto}
 .gf-mo-cover.on{opacity:1}
-.gf-mo-card{position:fixed;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,4,5,.94);color:var(--gf-text,#e6ecec);font-family:var(--gf-font,inherit)}
+.gf-mo-card{position:fixed;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,4,5,.94);color:#e6ecec;font-family:var(--gf-font,inherit)}   /* 1.48.2: fixed light ink on the dark card (a light theme gave it its dark --gf-text) */
 .gf-mo-card-in{max-width:34rem;width:100%;text-align:center}
 .gf-mo-card p{font-size:clamp(17px,4.4vw,21px);line-height:1.8;margin:0 0 14px}
-.gf-mo-card .gf-mo-sub{color:var(--gf-text-dim,#a9b6b8);font-size:clamp(15px,3.8vw,17px)}
+.gf-mo-card .gf-mo-sub{color:#c4cfd1;font-size:clamp(15px,3.8vw,17px)}
 .gf-mo-card .btn{min-height:48px;min-width:12rem;margin-top:10px}
 .gf-mo-scene{position:fixed;inset:0;z-index:1001;background:#000;overflow:hidden;color:#eef3f3}
 .gf-mo-scene-photo{position:absolute;inset:0;background:#061012 center/cover no-repeat;opacity:0;transition:opacity 1.2s ease}

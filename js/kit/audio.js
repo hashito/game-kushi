@@ -1,4 +1,4 @@
-/* game-kit 1d506003: js/audio.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: js/audio.js — edit in game-kit and run tools/kit-sync.js */
 import { muffle as muffleOf } from './audio-at.js';
 import { stepParts, noiseParts } from './step-sound.js';
 // Procedural sound (Web Audio API). The engine (noise bursts, tones, positional output, generated
@@ -229,6 +229,7 @@ export class Audio {
     const t = this.ctx.currentTime + at;
     const src = this.ctx.createBufferSource();
     src.buffer = this.noiseBuf;
+    if (dur > 0.9) src.loop = true;   // 1.48.0: the noise buffer is 2 s long and starts anywhere in it: a longer sound stopped after 1-2 s (minase: the door's grind, the water)
     const f = this.ctx.createBiquadFilter();
     f.type = type;
     f.frequency.setValueAtTime(freq, t);
@@ -237,7 +238,7 @@ export class Audio {
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(gain, t);
     if (decay) g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    else g.gain.setValueAtTime(0, t + dur);
+    else { g.gain.setValueAtTime(gain, Math.max(t, t + dur - 0.25)); g.gain.linearRampToValueAtTime(0.0001, t + dur); }   // holds, then a short fade (no click)
     src.connect(f).connect(g).connect(this.out(pos, wet));
     src.start(t, Math.random());
     src.stop(t + dur + 0.05);

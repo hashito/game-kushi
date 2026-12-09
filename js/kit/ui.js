@@ -1,4 +1,4 @@
-/* game-kit 0641622: js/ui.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 9ac92396: js/ui.js — edit in game-kit and run tools/kit-sync.js */
 // Windows and short messages over a first-person game (style: css/kit.css). From ひだまり薬局 js/ui.js.
 // One window at a time; while one is open the controller should not move (pass `isBlocked: () => !!ui.open`).
 //
@@ -42,12 +42,12 @@ export function splitSay(html, max = 60) {
   return pages.map((p) => head + p);
 }
 // key names in a line follow the device (W18; feedback 2026-11-02, コトリバコ's step cards said 「近づいて [E]」 on a phone): touch -> タップ /
-// the menu, a gamepad -> [A]; the keyboard keeps the text (pure: test/say-line.test.mjs)
+// the menu, a gamepad -> [A]; 「懐中電灯（F）」 loses its key on touch (1.47.4, the button has the name); the keyboard keeps the text (pure: test/say-line.test.mjs)
 export function keyText(text, input = 'mouse') {
   const t = String(text);
   if (input === 'pad') return t.replace(/\[E\]/g, '[A]');
   if (input !== 'touch') return t;
-  return t.replace(/ ?\[E\] ?/g, 'タップ').replace(/（Tab）/g, '（右上のメニュー）').replace(/Tab（手帳）か M/g, '右上のメニュー').replace(/Tab で手帳、M で地図を開ける/g, '右上のメニューで手帳と地図を開ける');
+  return t.replace(/ ?\[E\] ?/g, 'タップ').replace(/（[FCQRG]）/g, '').replace(/（Tab）/g, '（右上のメニュー）').replace(/Tab（手帳）か M/g, '右上のメニュー').replace(/Tab で手帳、M で地図を開ける/g, '右上のメニューで手帳と地図を開ける');
 }
 
 export class SayLine {
@@ -66,8 +66,8 @@ export class SayLine {
     const t = this.now(), dur = Math.max(sec, readSec(html));
     if (this.cur && this.cur.html === html) { this.cur.hideAt = Math.max(this.cur.hideAt, t + dur); this.arm(); return; }
     this.q = this.q.filter((x) => x.html !== html);
-    if (o.urgent) { this.q.unshift({ html, dur }); this.clear(this.waitT); this.waitT = null; this.next(true); return; }
-    this.q.push({ html, dur });
+    if (o.urgent) { this.q.unshift({ html, dur, still: o.still }); this.clear(this.waitT); this.waitT = null; this.next(true); return; }
+    this.q.push({ html, dur, still: o.still });   // o.still(): checked when the line's turn comes - false drops it (1.41.2: a stage's remind after the stage moved on)
     while (this.q.length > this.max) { const i = this.q.findIndex((x) => !/class="who"/.test(x.html)); this.q.splice(i >= 0 ? i : 0, 1); }   // a crowded queue drops a thought before a spoken line
     this.next();
   }
@@ -94,7 +94,9 @@ export class SayLine {
       if (!this.waitT) this.waitT = this.timer(() => { this.waitT = null; this.next(); }, (this.cur.readyAt - t) * 1000 + 20);
       return;
     }
-    const n = this.q.shift(); if (!n) return;
+    let n = this.q.shift();
+    while (n && n.still) { let ok = true; try { ok = !!n.still(); } catch { ok = true; } if (ok) break; n = this.q.shift(); }
+    if (!n) return;
     this.cur = { html: n.html, readyAt: t + Math.min(n.dur, readSec(n.html)), hideAt: t + n.dur };
     this.show(n.html, sayText(n.html).length); this.remember(n.html);
     this.arm();

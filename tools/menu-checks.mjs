@@ -74,7 +74,7 @@ export const pictureRoomSource = () => `(async () => {
     const B = box.getBoundingClientRect(), share = +(a0 / Math.max(1, B.width * B.height - text)).toFixed(2);
     const up = Math.min(mx, s.unit === '%' ? 100 : box.clientHeight, at + Math.abs(s.step));
     let grows = false;
-    if (up > at && !over()) { s.el.style.setProperty(s.prop, up + s.unit); await raf(); grows = !over() && area() > a0 + 4; s.el.style.setProperty(s.prop, at + s.unit); await raf(); }
+    if (up > at && !over()) { s.el.style.setProperty(s.prop, up + s.unit); await raf(); grows = !over() && area() > a0 + 4 && s.el.style.getPropertyValue(s.prop).trim() === up + s.unit; s.el.style.setProperty(s.prop, at + s.unit); await raf(); }
     const where = (box.className || box.id || 'panel').toString().slice(0, 30);
     if (grows) bad.push(['picture smaller than the room', where + ' ' + s.prop + ' ' + at + s.unit + ' (it fits at ' + up + s.unit + ')']);
     info.push({ where, share, at: at + s.unit });
