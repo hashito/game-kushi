@@ -630,6 +630,10 @@ export function installHouse(ext, G) {
       for (let i = 0; i < 9; i++) plane('OKUMURO', x - 1.1 + i * 0.05, zw + 0.75, 0.04, 0.9, M.hair, 0.016, 0.2, -Math.PI / 2);
       cyl('OKUMURO', x - 0.35, zw + 0.55, 0.012, 0.012, 0.2, M.bone, 0.012).rotation.x = Math.PI / 2;
       cyl('OKUMURO', x - 0.28, zw + 0.55, 0.01, 0.01, 0.17, M.bone, 0.012).rotation.x = Math.PI / 2;
+      // 2.7.0 (director panel 演出: 「平たい板にしか見えない」): a heap of kimono under the spread cloth, and a hand's thin bones reaching for the
+      // shelf's foot - the face is never shown (the hair lies over where it would be)
+      { const h1 = cyl('OKUMURO', x - 0.72, zw + 1.05, 0.22, 0.42, 0.14, M.indigo, 0, false, 9); h1.scale.z = 0.7; const h2 = cyl('OKUMURO', x - 0.5, zw + 0.82, 0.12, 0.24, 0.1, M.indigo, 0.1, false, 7); h2.rotation.y = 0.6;
+        for (const [dx, dz, r] of [[-0.2, 0.42, 0.35], [-0.15, 0.4, 0.1], [-0.1, 0.41, -0.2]]) { const f = cyl('OKUMURO', x + dx, zw + dz, 0.006, 0.006, 0.1, M.bone, 0.01); f.rotation.x = Math.PI / 2; f.rotation.z = r; } }
       item('candlestick', 'OKUMURO', x + 1.4, zw + 0.6, 0, 0, 1.1);
     }
 

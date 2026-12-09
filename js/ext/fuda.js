@@ -350,10 +350,11 @@ export function installFuda(ext, G) {
     if (!active) return;
     puffT -= dt;
     const life = ctx.calm ? BURN.calm : BURN.life;
+    let glowAt = null;   // 2.7.0 (director panel: which charm is she burning?): a small orange light on the charm being pressed
     for (const S of seals.values()) {
       if (!S.press || S.n <= 0) continue;
       S.burn = Math.min(1, S.burn + dt / (S.def.house ? (ctx.calm ? BURN.houseCalm : BURN.house) : life));
-      const sl = slotOf(S, S.n - 1);
+      const sl = slotOf(S, S.n - 1); if (!glowAt) glowAt = sl.mesh.position;
       sl.mat.userData.burn.value = S.burn; sl.mat.userData.glow.value = 0.75 + 0.25 * Math.sin(performance.now() / 90);
       if (puffT <= 0) puff(sl.mesh.position.clone().add(new THREE.Vector3(0, -0.12 + S.burn * 0.2, 0)));
       if (S.burn > 0.35 && Math.random() < dt * (6 + S.burn * 20)) flame(sl.mesh.position.clone().add(new THREE.Vector3(0, -0.14 + S.burn * 0.26, 0)), 0.6 + S.burn * 0.6);   /* 2.5.0 #5: the last third burns with flame */
@@ -365,6 +366,7 @@ export function installFuda(ext, G) {
         ext.emit('kushi:fall', { id: S.def.id, left: S.n }); ctx.save(); G.sealRefresh();
       }
     }
+    if (G.pressLight) { if (glowAt) { G.pressLight.position.set(glowAt.x, glowAt.y + 0.1, glowAt.z); G.pressLight.intensity = 1.4 + Math.sin(performance.now() / 70) * 0.4; } else G.pressLight.intensity = 0; }
     // 2.4.0: a charm still on its door or lid (one of the house's own) chars the same way while she presses it with her comb in your hand
     const cid = G.charmPress;
     if (cid && !G.peeled.includes(cid)) {
@@ -410,6 +412,7 @@ export function installFuda(ext, G) {
     chip = document.createElement('div'); chip.id = 'kc-fuda'; chip.className = 'kc-fuda'; chip.hidden = true;
     (document.getElementById('hud') || document.body).appendChild(chip);
     ctx.registerHudPart && ctx.registerHudPart('kc-fuda', { slot: 'tr', order: 30 });
+    G.pressLight = new THREE.PointLight(0xff6a20, 0, 2.6, 1.8); G.pressLight.name = 'kc-press-glow'; ctx.scene.add(G.pressLight);   // made here, always there (the light count never changes in play)
     ctx.systems.push({ id: 'kushi-fuda', def: { update: (dt, c2, active) => update(dt, active) }, inst: null });
     G.showFuda(); G.sealRefresh();
   });

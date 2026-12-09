@@ -9,6 +9,7 @@
     },
     {
       "id": "F_HASHIRI",
+      "crumble": true,
       "door": "D_HASHIRI",
       "side": "s",
       "stage": "L2",
@@ -77,6 +78,7 @@
   "walls": [
     {
       "id": "F_KOSHI",
+      "crumble": true,
       "room": "DORO",
       "x": 2.6,
       "y": 1.25,

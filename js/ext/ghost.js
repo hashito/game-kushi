@@ -60,11 +60,11 @@ export function installGhost(ext, G) {
 
   G.ghostStart = (mode, o = {}) => {
     H.floor = o.floor || 0; H.trailI = 0;
-    H.mode = mode; H.path = []; H.inEdge = null; H.wait = o.wait || 0; H.fade = 0; H.rise = o.rise || 0; H.onCatch = o.onCatch || null; H.repath = 0; H.pressing = null; H.hidden = false;
+    H.mode = mode; H.path = []; H.inEdge = null; H.wait = o.wait || 0; H.fade = 0; H.fadeHold = 0; H.rise = o.rise || 0; H.onCatch = o.onCatch || null; H.repath = 0; H.pressing = null; H.hidden = false;
     if (o.at) { H.room = o.at.room; H.x = o.at.x; H.z = o.at.z; }
   };
   G.ghostStop = () => { H.mode = 'off'; H.path = []; if (fig) fig.root.visible = false; if (glow) glow.intensity = 0; for (const S of G.seals.values()) S.press = false; H.pressing = null; };
-  G.ghostFade = () => { H.fade = 0.0001; };
+  G.ghostFade = (hold = 0) => { H.fade = 0.0001; H.fadeHold = hold; };   // 2.7.0: hold = seconds she stands (no step, no catch) before going
 
   let T = 0, bellT = 0;
   function target() {
@@ -89,7 +89,7 @@ export function installGhost(ext, G) {
     for (const S of G.seals.values()) S.press = false;
     if (H.mode === 'off' || ctx.floor !== (H.floor || 0)) { fig.root.visible = false; glow.intensity = 0; H.pressing = null; return; }
     if (!active) return;
-    if (H.fade > 0) { H.fade += dt; if (H.fade > 1.2) { const m = H.mode; G.ghostStop(); ext.emit('kushi:ghost-gone', { mode: m }); return; } }
+    if (H.fade > 0) { H.fade += dt; if (H.fade > 1.2 + (H.fadeHold || 0)) { const m = H.mode; G.ghostStop(); ext.emit('kushi:ghost-gone', { mode: m }); return; } }
     if (H.wait > 0) H.wait -= dt;
     if (H.rise > 0) H.rise -= dt;
     const tg = H.mode === 'follow' ? null : target();
@@ -146,7 +146,7 @@ export function installGhost(ext, G) {
     const vis = !H.hidden && H.mode !== 'off';
     fig.root.visible = vis;
     const fy = ctx.world.floorY(H.floor || 0);
-    glow.position.set(H.x, fy + 1.3, H.z); glow.intensity = vis ? (H.fade > 0 ? Math.max(0, 1 - H.fade / 1.2) : 1) * (2.0 + Math.sin(T * 7) * 0.4) : 0;
+    glow.position.set(H.x, fy + 1.3, H.z); glow.intensity = vis ? (H.fade > 0 ? Math.max(0, 1 - Math.max(0, H.fade - (H.fadeHold || 0)) / 1.2) : 1) * (2.0 + Math.sin(T * 7) * 0.4) : 0;
     fig.root.position.set(H.x, fy - (H.rise > 0 ? Math.min(1.6, H.rise * 0.7) : 0), H.z);
     const look = H.path[0] || { x: cam.x, z: cam.z };
     const yaw = Math.atan2(look.x - H.x, look.z - H.z);
@@ -154,8 +154,8 @@ export function installGhost(ext, G) {
     fig.body.rotation.z = Math.sin(T * 2.4) * 0.05; fig.head.rotation.z = 0.3 + Math.sin(T * 0.9) * 0.1;
     for (const [i, s] of fig.strands.entries()) s.rotation.x = Math.sin(T * 1.7 + i) * 0.06;
     for (const a of fig.arms) a.rotation.x += ((pressing || near < 3 ? -1.25 : -0.2) - a.rotation.x) * Math.min(1, dt * 3);
-    fig.root.scale.setScalar(H.fade > 0 ? 1 + H.fade * 0.15 : 1);
-    if (H.fade > 0.6) fig.root.visible = Math.sin(T * 50) > 0;
+    const fe = Math.max(0, H.fade - (H.fadeHold || 0)); fig.root.scale.setScalar(fe > 0 ? 1 + fe * 0.15 : 1);
+    if (fe > 0.6) fig.root.visible = Math.sin(T * 50) > 0;
     if (vis && near < 12) {
       const k = Math.max(0, Math.min(1, 1 - near / 12)), prev = ctx.fxState || {};
       ctx.fxState = { ...prev, danger: Math.max(prev.danger || 0, k * (H.mode === 'hunt' ? 0.65 : 0.4)), mist: Math.max(prev.mist || 0, k * 0.3), pos: { x: H.x, y: fy + 1.5, z: H.z } };

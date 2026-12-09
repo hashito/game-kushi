@@ -33,7 +33,8 @@ export function installStory(ext, G) {
   const flag = (k) => ctx.state.flags.includes(k);
   const setFlag = (k) => { if (!flag(k)) ctx.setFlag(k, { silent: true }); };
   const talk = (key, title) => ctx.talk(key, { title: title || '札の家' });
-  const say = (k, sec) => ctx.monologue(W[k], sec ?? Math.min(9, 2.4 + W[k].length * 0.09));
+  const say = (k, sec, o) => ctx.monologue(W[k], sec ?? Math.min(9, 2.4 + W[k].length * 0.09), o);
+  const decide = () => { if (!done('T_DECIDE')) ctx.completeTask('T_DECIDE'); };   // 2.7.0: the choice made (given, or returned)
   const ans = (k) => ctx.answer(W[k]);
   const task = (id) => ctx.data.tasks.find((t) => t.id === id);
   const tryDone = (id) => { if (!done(id) && ctx.canStart(task(id)) === true) { ctx.completeTask(id); return true; } return false; };
@@ -55,6 +56,9 @@ export function installStory(ext, G) {
     if (done('T_TRAP') && !G.peeled.includes('F_FLUE')) G.peelQuiet('F_FLUE');
     // 2.5.0 #3 「くしを返した後は地下に行けないほうが良い」: after the return the lid falls shut by itself and stays shut
     if (G.setHatch) G.setHatch(done('T_HATCH') && !done('T_SEAL'), true);
+    // 2.7.0: a save from before the decide step
+    if ((done('T_END') || done('T_RETURN')) && !done('T_DECIDE')) ctx.state.tasks.push('T_DECIDE');
+    if (G.peeled.includes('W_NEMAM1') && G.peeled.includes('W_NEMAM2')) setFlag('nema_open');
     if (G.frontDoor && done('T_OUT')) { G.frontTo = 1; G.frontK = 1; G.frontDoor.position.x = -1.5; }
     // 2.4.0 #11: after ハル's answer the front door is the player's to open (the look-only 表の戸 gives way to the S_OUT station)
     { const I = ctx.world.interactables; G.outHit = G.outHit || I.find((o) => o.name === 'station:S_OUT'); G.omoteLook = G.omoteLook || I.find((o) => { const it = o.userData && o.userData.interact; return it && it.id === 'OMOTE_DOOR'; });
@@ -83,7 +87,7 @@ export function installStory(ext, G) {
   G.applyStory = apply;
 
   // ---------------- 千草さん: where she is for the tasks done ----------------
-  const catchFlue = () => { G.ghostStop(); ctx.checkpoint = { ...CP.flue }; ctx.die('chigusa'); };
+  const catchFlue = () => { G.ghostStop(); ctx.checkpoint = { ...CP.flue }; ctx.die('flue'); };   // 2.7.0: the card says where (燻しの間), not the run back
   const catchHunt = () => { G.ghostStop(); ctx.checkpoint = { ...CP.hunt }; ctx.die('chigusa'); };
   const catchChase = () => { G.ghostStop(); ctx.checkpoint = { ...CP.chase2 }; ctx.die('chase'); };
   // 2.2 (「最後に敵が追ってくるところは襲われたら終わりにして婆さんの部屋の手前まで逃げるようにしたほうが良い」): up the ladder she comes too,
@@ -91,18 +95,22 @@ export function installStory(ext, G) {
   // Inside 店の間 ハル's ring of charms holds her: the safe beat, then the hatch to seal (no more timer under the lid).
   const haruCall = () => (ctx.data.talk && ctx.data.talk.chase_haru && ctx.data.talk.chase_haru[0].text) || 'こっちじゃ！';   // data/talk.json chase_haru (voiced as ハル)
   function chase2(again) {
-    setFlag('chase2'); ctx.checkpoint = { ...CP.chase2 };
+    setFlag('chase2'); ctx.checkpoint = { ...CP.chase2 }; ctx.hush();
+    // 2.7.0 (director panel: the chase began behind your back): the eyes go to the hatch she comes out of
+    G.turnTo = { x: 6.6, y: ctx.world.floorY(1) + 0.5, z: -0.5, t: 0.9 };
     G.trail = [{ x: 6.6, z: -0.5 }];
     G.ghostStart('follow', { at: { room: 'SAGYO', x: 6.6, z: -0.5 }, floor: 1, rise: again ? 3.0 : 2.4, onCatch: catchChase });
     ctx.sound('stinger'); ctx.fx && ctx.fx.spook && ctx.fx.spook(0.7);
-    later(() => say(again ? 'chase_reset' : 'chase_up', 5), 300);
+    later(() => say(again ? 'chase_reset' : 'chase_up', 6, { urgent: true }), 300);
     later(() => { if (G.gh.mode === 'follow') { ctx.voiceLine && ctx.voiceLine('assets/voice/chase_haru-1.mp3', null, { prio: 'story' }); ctx.ui.say(`<span class="who">ハル</span>${haruCall()}`, 5); } }, 4200);
   }
   async function safeBeat() {
-    ctx.completeTask('T_ESCAPE'); G.ghostFade(); ctx.checkpoint = null; hatchSpot();   // the hatch's seal spot back over the ladder (T_SEAL waits)
-    { const sl = ctx.ui.sayLine; if (sl) { sl.q.length = 0; if (sl.cur) { sl.cur.readyAt = sl.cur.hideAt = 0; sl.arm(); } } }   // the run's 「止まるな」 lines go: she stopped at the ring
+    ctx.completeTask('T_ESCAPE'); ctx.checkpoint = null; hatchSpot();   // the hatch's seal spot back over the ladder (T_SEAL waits)
+    ctx.hush();   // the run's 「止まるな」 lines go: she stopped at the ring
+    // 2.7.0 (director panel: she vanished off-screen): she stops at the threshold, the eyes go to her, she stands a moment, then goes
+    G.ghostFade(1.6); if (G.gh) G.turnTo = { x: G.gh.x, y: ctx.world.floorY(1) + 1.3, z: G.gh.z, t: 1.0 };
     ctx.sound('noise', 'thud');
-    later(() => talk('safe', '帳場の格子'), 900);
+    later(() => talk('safe', '帳場の格子'), 2600);
     ctx.save();
   }
   const lureSpot = () => ({ room: 'IBUSHI', x: (G.lureAt || { x: 9.3 }).x - 0.7, z: (G.lureAt || { z: -9 }).z });
@@ -242,17 +250,17 @@ export function installStory(ext, G) {
     if (id === 'F_FLUE') { flueStart(); return; }
     if (id === 'W_ITAM' || id === 'W_KAMEM') { say('lid_peeled', 6); return; }
     // 2.5.0 #3: the wide mouth's two old charms are one pair (one overlaps the other's edge): the second comes off with the first
-    if (/^W_NEMAM/.test(id)) { const o = id === 'W_NEMAM1' ? 'W_NEMAM2' : 'W_NEMAM1'; if (!G.peeled.includes(o)) { G.peel(o, { force: true }); later(() => say('lid_pair_peeled', 7), 300); } return; }
+    if (/^W_NEMAM/.test(id)) { setFlag('nema_open'); const o = id === 'W_NEMAM1' ? 'W_NEMAM2' : 'W_NEMAM1'; if (!G.peeled.includes(o)) { G.peel(o, { force: true }); later(() => say('lid_pair_peeled', 7), 300); } return; }
     { const C = G.charms.get(id); if (C && C.def.crumble && !flag('crumble')) { setFlag('crumble'); later(() => say('crumble', 6), 300); return; } }
     if (!flag('peel_first')) { setFlag('peel_first'); say('peel_first', 5); }
   });
   ext.on('kushi:paste', ({ id, n }) => {
     // 2.5.0 #3 「２枚とか３枚で塞いだり」: a wide mouth says what one charm does there, and when it holds
-    if (G.sealNeed && G.sealNeed(id) > 1) { const need = G.sealNeed(id); if (n < need && !flag('wide_half')) { setFlag('wide_half'); say('wide_half', 6); } else if (n === need && !flag('wide_full')) { setFlag('wide_full'); say('wide_full', 5); } }
+    if (G.sealNeed && G.sealNeed(id) > 1) { const need = G.sealNeed(id); const hold = { still: () => !done('T_BOX') }; if (n < need && !flag('wide_half')) { setFlag('wide_half'); say('wide_half', 6, hold); } else if (n === need && !flag('wide_full')) { setFlag('wide_full'); say('wide_full', 5); } }
     if (id === 'K_NAKA' && done('T_PEEL1') && !done('T_PASTE1') && !flag('naka_paste')) { setFlag('naka_paste'); later(() => talk('paste1', '帳場の声'), 300); return; }
     flueCheck();
   });
-  ext.on('kushi:lid', ({ id }) => { if (!flag('lid_said')) { setFlag('lid_said'); say('lid_close', 5); } flueCheck(); });
+  ext.on('kushi:lid', ({ id }) => { if (!flag('lid_said')) { setFlag('lid_said'); say('lid_close', 5, { still: () => !done('T_BOX') }); } flueCheck(); });
   // 2.4.0 #9: T_FLUE2 is done when every road from 燻しの間 to 奥の室 holds at least one charm (ghost.js weakest)
   const routeHeld = () => G.weakest && G.weakest('IBUSHI', 'OKUMURO').strength >= 1 && G.weakest('IBUSHI', 'DORO').strength >= 1;
   const OPEN_WORD = { e_f_oku: 'box_open_oku', e_f_ita: 'box_open_ita', e_f_kame: 'box_open_kame', e_koshi: 'box_open_koshi', e_ita: 'box_open_ita', e_kame: 'box_open_kame', e_f_nema: 'box_open_nema', e_nema: 'box_open_nema' };
@@ -295,13 +303,14 @@ export function installStory(ext, G) {
     onDone: () => { flueSnap = { fuda: G.fuda }; later(() => talk('lure_done', '燻しの間')); },
   });
   function flueStart() {
-    flueSnap = { fuda: G.fuda - 1 };
+    flueSnap = { fuda: G.fuda - 1 }; ctx.hush();
     G.ghostStart('flue', { onCatch: catchFlue });
     ctx.checkpoint = { ...CP.flue };
     ctx.sound('stinger'); ctx.fx && ctx.fx.spook && ctx.fx.spook(0.6);
-    later(() => say('flue_go', 6), 600);
+    later(() => say('flue_go', 6, { urgent: true }), 600);
   }
   function trapDone() {
+    ctx.hush();
     G.ghostStart('trapped', { at: { room: 'IBUSHI', x: G.gh.x, z: G.gh.z }, onCatch: catchFlue });
     ctx.completeTask('T_TRAP');
     later(() => talk('trap', '燻しの間'), 1200);
@@ -316,13 +325,14 @@ export function installStory(ext, G) {
   // ---------------- L4: the comb, the run back, the hatch ----------------
   async function rise() {
     G.combBox.visible = false; G.boxCord.visible = false; G.boxCharm.visible = false;
+    ctx.hush();
     huntSnap = { fuda: G.fuda, peeled: [...G.peeled], seals: Object.fromEntries([...G.seals.keys()].map((id) => [id, [G.sealN(id), 0, G.lidShut(id) ? 1 : 0, G.sealSides(id)]])) };
     ctx.checkpoint = { ...CP.hunt };
     await talk('rise', '奥の棚');
     ctx.setLight(false); G.candleOut = true; ctx.sound('stinger'); ctx.fx && ctx.fx.spook && ctx.fx.spook(1);
     G.boxGlow.i = 0.9; ctx.world.setLampFloor(0, true);
     G.ghostStart('hunt', { at: lureSpot(), wait: 1.0, onCatch: catchHunt });
-    say('hunt_go', 6); later(() => { if (G.candleOut) say('ev_dark', 5); }, 6500);
+    say('hunt_go', 6, { urgent: true }); later(() => { if (G.candleOut) say('ev_dark', 5); }, 6500);
     ctx.save();
   }
   ext.on('player:respawn', () => {
@@ -336,11 +346,11 @@ export function installStory(ext, G) {
   ext.on('kushi:ghost-press', ({ id, mode }) => {
     // the first sight: she comes to the lattice and the waxed charm throws her back
     if (id === 'F_KOSHI' && mode === 'cage' && !done('T_KOSHI_SEE')) koshiScene();
-    if (mode === 'hunt' && id === 'K_FLUE' && ctx.state.room === 'OKUMURO' && !flag('press_flue')) { setFlag('press_flue'); say('ev_flue_bell', 4); }
+    if (mode === 'hunt' && id === 'K_FLUE' && ctx.state.room === 'OKUMURO' && !flag('press_flue')) { setFlag('press_flue'); say('ev_flue_bell', 4, { still: () => G.gh.mode === 'hunt' }); }
   });
   let koshiBusy = false;
   async function koshiScene() {
-    if (koshiBusy) return; koshiBusy = true;
+    if (koshiBusy) return; koshiBusy = true; ctx.hush();
     ctx.sound('stinger'); ctx.fx && ctx.fx.spook && ctx.fx.spook(0.9);
     // 2.5.0 #5 「札が燃えるところが見える場面」: the eyes go to the lattice; the two plain old charms at its sides catch fire, curl and fall to
     // ash while she presses; the waxed one in the middle smokes and holds
@@ -358,13 +368,14 @@ export function installStory(ext, G) {
   }
   ext.on('kushi:fall', ({ left }) => { if (left === 0 && G.gh.mode === 'hunt') ctx.sound('stinger'); });
   let sealEl = null;
-  ext.registerTask('T_SEAL', { run: async () => { G.seal = null; sealEl.hidden = true; G.setHatch(false); ctx.sound('noise', 'thud'); ctx.sound('stamp'); G.hatchCharm.visible = true; removeItem('OLD_FUDA'); return true; }, onDone: () => { hatchSpot(); later(() => talk('seal_done', '揚げ戸')); } });
+  ext.registerTask('T_SEAL', { run: async () => { G.seal = null; sealEl.hidden = true; G.setHatch(false); ctx.sound('noise', 'thud'); ctx.sound('stamp'); G.hatchCharm.visible = true; removeItem('OLD_FUDA'); return true; }, onDone: () => { hatchSpot(); later(() => talk('seal_done', '揚げ戸').then(() => G.mark && G.mark('decide'))); } });
 
   // ---------------- L5: the questions, the return, the endings ----------------
   // 2.4.1: the thinking and the return are the other branch - once the comb was given (T_END), they close: no stale 「作業台で、考えをまとめる」
   // on the guide or the map on the walk to the front door, and no return of a comb no longer held (kit check-playtest P59)
   const decided = () => (done('T_END') ? W.bench_after : true);
-  ext.registerTask('T_THINK', { canStart: decided, run: async () => {
+  const thinkOpen = () => (!done('T_SEAL') ? W.bench_before : decided());
+  ext.registerTask('T_THINK', { canStart: thinkOpen, run: async () => {
     const Q = ctx.data.fuda.think;
     await ctx.talk([{ who: '私', text: Q.intro }], { title: '作業台' });
     for (const [i, q] of Q.questions.entries()) {
@@ -392,7 +403,7 @@ export function installStory(ext, G) {
     removeItem('COMB'); setFlag('returned');
     G.setHatch(false); ctx.sound('noise', 'thud');   // 2.5.0 #3: the lid falls shut by itself (the hole's collider back off, the ladder locked: return_shut)
     return true;
-  }, onDone: () => { hatchSpot(); later(() => say('return_closed', 6), 600); } });
+  }, onDone: () => { decide(); hatchSpot(); later(() => say('return_closed', 6), 600); } });
   ext.registerTask('T_END', {
     canStart: () => (has('COMB') || done('T_RETURN') ? true : W.haru_wait_comb),
     run: async () => {
@@ -401,13 +412,13 @@ export function installStory(ext, G) {
         if (v !== 'give') { if (v) ans('give_wait'); return false; }
         await talk('give', '帳場の格子');
         removeItem('COMB'); if (G.ember) G.ember.material.color.setRGB(1, 0.45, 0.1);
-        setFlag('chose_give'); return true;
+        setFlag('chose_give'); decide(); return true;
       }
       await talk('last', '帳場の格子');
       const letters = flag('letters');
       const v = await ctx.choose({ who: '私', title: '帳場の格子', text: `格子の内側には、ハルさんが五十二年かけて貼った札。ハルさんは、自分の札の輪から出られない。${letters ? '\n札をはがせば、ハルさんは格子の外へ出て、千草さんに謝りに行ける。もう、ここには残らない。' : '\n（ハルさんが五十二年、何を思っていたのか、まだ分からない。家のどこかに、出さなかった手紙があるかもしれない。）'}`, options: [{ id: 'keep', label: 'ハルさんの札は、そのままにする', primary: !letters }, ...(letters ? [{ id: 'free', label: '帳場の格子の札を、はがす', primary: true }] : [])] });
       if (!v) return false;
-      if (v === 'free') { await talk('end_free', '帳場の格子'); if (G.chobaCharms) G.chobaCharms.visible = false; setFlag('chose_free'); return true; }
+      if (v === 'free') { if (flag('nema_note')) await talk('free_note', '帳場の格子'); await talk('end_free', '帳場の格子'); if (G.chobaCharms) G.chobaCharms.visible = false; setFlag('chose_free'); return true; }
       if (!letters) ans('end_free_no');
       await talk('end_keep', '帳場の格子'); setFlag('chose_keep'); return true;
     },
@@ -415,7 +426,7 @@ export function installStory(ext, G) {
   });
   // 2.4.0 #11 「最後に玄関まで歩いて開ける」: the player walks to the front door and opens it; the ending comes after the door, by the player's hand
   ext.registerTask('T_OUT', { run: async () => {
-    ctx.sound('creak'); G.frontTo = 1; if (G.frontCharm) G.frontCharm.visible = false; apply();
+    ctx.hush(); ctx.sound('creak'); G.frontTo = 1; if (G.frontCharm) G.frontCharm.visible = false; apply();
     // 2.5.1 (coordinator: D-32 見せてから語る): the eyes go out through the doorway to the lane and 野口さん's car while the door slides; the
     // player looks for a while; then the words, in a window at the bottom with no dimming, so the doorway stays in view
     G.turnTo = { x: 0.7, y: ctx.world.floorY(1) + 1.45, z: 31.5, t: 1.6 };   // 2.5.2: level enough that the sky over the roofs is in the view (D-4)
@@ -444,6 +455,7 @@ export function installStory(ext, G) {
   // (T_HASHIRI is an L2 task; the kitchen is open from ハル's first words, so the candle and matches may be in hand before L2 begins)
   ext.on('task:done', ({ id }) => { if (has('TESHOKU') && has('MATCHES')) tryDone('T_HASHIRI'); if (id === 'T_SAGYO') ringT = 2.5; if (id === 'T_CHOBA' && !(ctx && ctx.testScene)) later(() => say('chip_first', 5), 800); });
   ext.on('thing:look', ({ id }) => {
+    if (id === 'NEMA_NOTE') setFlag('nema_note');
     if (id === 'OMOTE_DOOR' && done('T_HARU2')) ctx.answer('戸は、死んだハルさんが押さえている。……櫛を持って来るまで、開かない。');
   });
 
@@ -495,7 +507,7 @@ export function installStory(ext, G) {
   const noise = (name, pos, n) => ctx.audio && ctx.audio.noise && ctx.audio.noise(name, { pos, n });
   function voice(key) { const L = (ctx.data.talk[key] || [])[0]; if (!L) return; if (L.voice && ctx.voiceLine) ctx.voiceLine(L.voice); ctx.ui.say(`<span class="who">女の声</span>${L.text}`, 3); }
 
-  installAsides(ext, G, { W, active: () => !!ctx && !(G.gh && ['hunt', 'follow', 'flue'].includes(G.gh.mode)) });
+  installAsides(ext, G, { W, active: () => !!ctx && !done('T_BOX') && !(G.gh && ['hunt', 'follow', 'flue'].includes(G.gh.mode)) });
 
   ext.registerPersist('story', {
     serialize: () => ({ ev: G.ev, candleOut: !!G.candleOut, flueSnap, huntSnap }),

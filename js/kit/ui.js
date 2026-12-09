@@ -1,4 +1,4 @@
-/* game-kit 9ac92396: js/ui.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit f5f574e8: js/ui.js — edit in game-kit and run tools/kit-sync.js */
 // Windows and short messages over a first-person game (style: css/kit.css). From ひだまり薬局 js/ui.js.
 // One window at a time; while one is open the controller should not move (pass `isBlocked: () => !!ui.open`).
 //
@@ -47,7 +47,7 @@ export function keyText(text, input = 'mouse') {
   const t = String(text);
   if (input === 'pad') return t.replace(/\[E\]/g, '[A]');
   if (input !== 'touch') return t;
-  return t.replace(/ ?\[E\] ?/g, 'タップ').replace(/（[FCQRG]）/g, '').replace(/（Tab）/g, '（右上のメニュー）').replace(/Tab（手帳）か M/g, '右上のメニュー').replace(/Tab で手帳、M で地図を開ける/g, '右上のメニューで手帳と地図を開ける');
+  return t.replace(/ ?[［\[]E[］\]] ?/g, 'タップ').replace(/（\[?[FCQRG]\]?）/g, '').replace(/（Shift）/g, '')   /* 1.48.4 (札の家 2.7.0): ［E］ full width, （[F]）, （Shift） too */.replace(/（Tab）/g, '（右上のメニュー）').replace(/Tab（手帳）か M/g, '右上のメニュー').replace(/Tab で手帳、M で地図を開ける/g, '右上のメニューで手帳と地図を開ける');
 }
 
 export class SayLine {
@@ -62,15 +62,17 @@ export class SayLine {
   remember(html) { const last = this.log[this.log.length - 1]; if (last && last.html === html) return; this.log.push({ html, at: Date.now() }); if (this.log.length > 60) this.log.shift(); }
   push(html, sec = 4.5, o = {}) {
     const pages = splitSay(html, o.max ?? this.pageMax ?? 60);
-    if (pages.length > 1) { pages.forEach((pg, i) => this.push(pg, Math.max(readSec(pg), sec / pages.length), { ...o, urgent: o.urgent && i === 0, max: Infinity })); return; }
+    if (pages.length > 1) { pages.forEach((pg, i) => this.push(pg, Math.max(readSec(pg), sec / pages.length), { ...o, urgent: o.urgent && i === 0, onShow: i === 0 ? o.onShow : null, max: Infinity })); return; }
     const t = this.now(), dur = Math.max(sec, readSec(html));
     if (this.cur && this.cur.html === html) { this.cur.hideAt = Math.max(this.cur.hideAt, t + dur); this.arm(); return; }
     this.q = this.q.filter((x) => x.html !== html);
-    if (o.urgent) { this.q.unshift({ html, dur, still: o.still }); this.clear(this.waitT); this.waitT = null; this.next(true); return; }
-    this.q.push({ html, dur, still: o.still });   // o.still(): checked when the line's turn comes - false drops it (1.41.2: a stage's remind after the stage moved on)
+    if (o.urgent) { this.q.unshift({ html, dur, still: o.still, onShow: o.onShow }); this.clear(this.waitT); this.waitT = null; this.next(true); return; }
+    this.q.push({ html, dur, still: o.still, onShow: o.onShow });   // o.onShow(): called when the line is shown (1.48.4: its voice starts with its words); o.still(): checked when the line's turn comes - false drops it (1.41.2: a stage's remind after the stage moved on)
     while (this.q.length > this.max) { const i = this.q.findIndex((x) => !/class="who"/.test(x.html)); this.q.splice(i >= 0 ? i : 0, 1); }   // a crowded queue drops a thought before a spoken line
     this.next();
   }
+  /** 1.48.4 (札の家 2.7.0): a scene turned (a chase began, a door shut): the lines still waiting and the one shown are dropped */
+  hush() { this.q.length = 0; this.clear(this.waitT); this.waitT = null; if (this.cur) { this.cur = null; this.clear(this.hideT); this.hide(); } }
   isHeld() { try { return !!(this.held && this.held()); } catch { return false; } }
   // while held, push the shown line's times forward by the time it was covered (checked every 0.2 s while there is anything to say)
   poll() {
@@ -99,6 +101,7 @@ export class SayLine {
     if (!n) return;
     this.cur = { html: n.html, readyAt: t + Math.min(n.dur, readSec(n.html)), hideAt: t + n.dur };
     this.show(n.html, sayText(n.html).length); this.remember(n.html);
+    if (n.onShow) { try { n.onShow(); } catch { /* the line shows anyway */ } }
     this.arm();
     if (this.q.length) this.next();
   }

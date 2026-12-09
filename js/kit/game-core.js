@@ -1,4 +1,4 @@
-/* game-kit 9ac92396: js/game-core.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit f5f574e8: js/game-core.js — edit in game-kit and run tools/kit-sync.js */
 // The standard bootstrap of a 3D first-person game (docs/standard-3d.md). Wires the standard modules from DATA (game.json + data/*.json):
 //   runtime base  render-presets (renderer, lights, fog, post, quality tiers; the preset may be a name or { base, ...overrides }),
 //                 frame-guard (?perf overlay, dynamic resolution, job queue), controller (walk / look / touch),
@@ -1099,10 +1099,13 @@ export function createGame(cfg) {
     if (readingNow()) { afterQ.push(() => ctx.monologue(text, sec, o)); return; }   // 1.20.3: after the document / card is closed
     ctx.readLog.push(['say', String(text).slice(0, 40), Date.now()]); cue('say', text);
     const v = thoughtVoices && thoughtVoices[text];
-    if (v && !ctx.qa) { safe(() => thoughtNode && thoughtNode.stop && thoughtNode.stop()); safe(() => { thoughtNode = ctx.voiceLine(thoughtDir + v.file, null, { prio: (o && o.prio) || 'hint' }); }); sec = Math.max(sec, (v.sec || 0) + 1); }
+    // 1.48.4 (札の家 2.7.0, director panel: a thought's voice started when it was queued, its words 10-25 s later): the voice starts when the words show
+    if (v && !ctx.qa) { sec = Math.max(sec, (v.sec || 0) + 1); o = { ...(o || {}), onShow: () => { safe(() => thoughtNode && thoughtNode.stop && thoughtNode.stop()); safe(() => { thoughtNode = ctx.voiceLine(thoughtDir + v.file, null, { prio: (o && o.prio) || 'hint' }); }); } }; }
     return ui.say(esc(text), sec, o);
   };   // the protagonist's thought line (U23); monster hints ("走れ") go through it
   // the answer to what the player just did ([E] on something, a key): at once, never dropped from a full queue (standard 1.10.15, deguchi K8)
+  /** 1.48.4: a scene turned: the thoughts still waiting, the one shown and its voice go (the next line is the new scene's) */
+  ctx.hush = () => { safe(() => ui.sayLine && ui.sayLine.hush()); safe(() => thoughtNode && thoughtNode.stop && thoughtNode.stop()); thoughtNode = null; };
   ctx.answer = (text, sec) => ctx.monologue(text, sec ?? Math.min(9, 2.4 + String(text).length * 0.09), { urgent: true });
   systems.push({ id: 'door-hold', def: { update: (dt = 0.016, c, active) => { if (active && world.doors) for (const d of world.doors.values()) if (d.monsterHold > 0) d.monsterHold = Math.max(0, d.monsterHold - dt); } } });
   // the conversation window and the choice (js/talk-ui.js, standard 1.7): ctx.talk(lines | 'key of data/talk.json', o), ctx.choose({ who, text, options })

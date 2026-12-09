@@ -21,7 +21,7 @@ export default function (ext) {
   installTests(ext, G);
   installAnswers(ext, G);
   installBoot(ext, G);
-  installEnding(ext);
+  installEnding(ext, G);
   installMarks(ext);
   installSettle(ext, G);
   ext.on('bus:error', ({ name, error }) => console.error('[kushi]', name, error && error.stack ? error.stack.split(String.fromCharCode(10)).slice(0, 3).join(' ') : String(error)));
