@@ -124,7 +124,7 @@
       "type": "corridor",
       "furnish": false,
       "floorTex": "dirt_floor",
-      "wallTex": "wall_clay_stained"
+      "wallTex": "stone_wall"
     },
     {
       "id": "ITA",
