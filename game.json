@@ -4,7 +4,9 @@
   "subtitle": "お札をはがして、奥の棚の櫛を持って来い",
   "version": "2.6.1",
   "noPrewarm": true,
-  "itemKinds": ["tsuge_comb"],
+  "itemKinds": [
+    "tsuge_comb"
+  ],
   "standard": "1.39",
   "theme": "dark-industrial candle-room",
   "preset": {
@@ -130,9 +132,9 @@
     },
     "chigusa": {
       "text": "髪に、からめとられた。",
-      "sub": "千草さんは、清次さんの櫛のある所へ来る。燻しの間では、煙道から来る前に廊下へ出て、戸に札を貼る。櫛を持ったら、戸の札が焦げて落ちる前に、はしごまで走る。",
+      "sub": "櫛を持ったら、止まらずに来た道を室のはしごへ走る。焦げていく戸の札が落ちる前に。",
       "photo": "assets/photos/mon-close.webp",
-      "retry": "やり直す"
+      "retry": "奥の棚の前から、やり直す"
     },
     "chase": {
       "text": "家の中で、追いつかれた。",
@@ -142,9 +144,15 @@
     },
     "seal": {
       "text": "揚げ戸が、下から押し開けられた。",
-      "sub": "はしごを上がったら、足もとの揚げ戸に向いて、すぐに［E］で札を貼る。",
+      "sub": "はしごを上がったら、足もとの揚げ戸に向いて、すぐに[E]で札を貼る。",
       "photo": "assets/photos/mon-close.webp",
       "retry": "やり直す"
+    },
+    "flue": {
+      "text": "煙道から、出てこられた。",
+      "sub": "煙道の口の札をはがしたら、すぐ廊下へ出て、燻しの間の戸の柱に [E] で札を貼る。",
+      "photo": "assets/photos/mon-close.webp",
+      "retry": "燻しの間の前から、やり直す"
     }
   },
   "titleImage": "assets/photos/title.webp",
