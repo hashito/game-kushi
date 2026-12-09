@@ -171,6 +171,9 @@ export function installStory(ext, G) {
   });
 
   ext.on('game:ready', (c) => {
+    // 2.7.0 (weight A/B: walking into a room hidden by the room cull froze up to 1.3 s, its textures and buffers uploaded at first sight):
+    // one frame behind the title draws everything, nothing frustum-culled, so every texture and buffer is on the GPU before play
+    try { const r = c.renderer, sc = c.scene, cam = c.camera, off = []; sc.traverse((o) => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); r.render(sc, cam); for (const o of off) o.frustumCulled = true; } catch (e) { console.warn('warm frame', e.message); }
     ctx = c;
     RUN0 = ctx.fp.o.run;
     // the light
