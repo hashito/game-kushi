@@ -366,7 +366,8 @@ export function installFuda(ext, G) {
         ext.emit('kushi:fall', { id: S.def.id, left: S.n }); ctx.save(); G.sealRefresh();
       }
     }
-    if (G.pressLight) { if (glowAt) { G.pressLight.position.set(glowAt.x, glowAt.y + 0.1, glowAt.z); G.pressLight.intensity = 1.4 + Math.sin(performance.now() / 70) * 0.4; } else G.pressLight.intensity = 0; }
+    let flareK = 1; if (G.flare && G.flare.t > 0) { G.flare.t -= dt; glowAt = G.flare.at; flareK = 1.8 * Math.min(1, G.flare.t / 1.5); }   // 2.7.0: the ember flares when the comb goes in
+    if (G.pressLight) { if (glowAt) { G.pressLight.position.set(glowAt.x, glowAt.y + 0.1, glowAt.z); G.pressLight.intensity = (1.4 + Math.sin(performance.now() / 70) * 0.4) * flareK; } else G.pressLight.intensity = 0; }
     // 2.4.0: a charm still on its door or lid (one of the house's own) chars the same way while she presses it with her comb in your hand
     const cid = G.charmPress;
     if (cid && !G.peeled.includes(cid)) {

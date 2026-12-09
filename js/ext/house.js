@@ -698,7 +698,7 @@ export function installHouse(ext, G) {
       if (G.usuTo > 0 && G.usuTo < 1) { G.usuTo = Math.min(1, G.usuTo + dt / 1.2); const k = G.usuTo; G.usu.position.set(6.6 + 0.85 * k, fy('SAGYO'), -0.5 + 0.9 * k); G.usu.rotation.z = -k * 0.3; }
       { const dk = W.doors.get('D_KOSHI'), to = dk && dk.isOpen ? 1 : 0; if (G.koshiK !== to) { G.koshiK = to > G.koshiK ? Math.min(1, G.koshiK + dt / 1.2) : Math.max(0, G.koshiK - dt / 1.2); G.koshi.position.x = 2.6 + 1.15 * G.koshiK; } }
       if (G.hatchK !== G.hatchTo) { G.hatchK = G.hatchTo > G.hatchK ? Math.min(1, G.hatchK + dt / 0.9) : Math.max(0, G.hatchK - dt / 0.7); const e = G.hatchK * G.hatchK * (3 - 2 * G.hatchK); G.hatchPivot.rotation.x = -1.62 * e; }
-      if (G.frontTo != null && G.frontK !== G.frontTo) { G.frontK = Math.min(1, (G.frontK || 0) + dt / 1.6); G.frontDoor.position.x = -1.5 * (G.frontK * G.frontK * (3 - 2 * G.frontK)); }
+      if (G.frontTo != null && G.frontK !== G.frontTo) { G.frontK = G.frontTo > (G.frontK || 0) ? Math.min(1, (G.frontK || 0) + dt / 1.6) : Math.max(0, G.frontK - dt / 0.8);   /* 2.7.0: also shut (the opening: it slides shut by itself) */ G.frontDoor.position.x = -1.5 * (G.frontK * G.frontK * (3 - 2 * G.frontK)); }
       for (const b of G.bells) if (b.swing > 0) { b.swing = Math.max(0, b.swing - dt * 0.8); b.hold.rotation.z = Math.sin(t * 14) * 0.35 * b.swing; }
       if (G.ember) G.ember.material.color.setRGB(0.35 + Math.sin(t * 2) * 0.05, 0.1, 0.03);
       if (G.lightMark) {   // 2.6.0 (#2): the mark over the stone while the candle waits for its flame (the hatch open, T_LIGHT not done)

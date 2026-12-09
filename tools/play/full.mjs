@@ -131,7 +131,7 @@ export default async (api) => {
   await shot('chase-up'); await H.route([[5.3, 4.0], [5.3, 5.75], [5.3, 7.4], [5.3, 12.0], [5.3, 14.0], [3.9, 19.0], [3.9, 21.0], [4.6, 22.6]], { run: true });
   for (let i = 0; i < 30 && !(await G('g.state.tasks.includes("T_ESCAPE")')); i++) await sleep(300);
   await sleep(900); log('  she', await G('({ mode: kc.gh.mode, x: +kc.gh.x.toFixed(2), z: +kc.gh.z.toFixed(2), room: kc.gh.room, vis: kc.chigusa.root.visible, mask: kc.chigusa.body && kc.chigusa.body.layers ? kc.chigusa.body.layers.mask : null, cam: [+g.camera.position.x.toFixed(2), +g.camera.position.z.toFixed(2)] })'));
-  await shot('safe'); log('dead?', await G('({ room: g.state.room, deaths: g.state.deaths })'));
+  await shot('safe'); await sleep(2600); await shot('safe-she'); log('dead?', await G('({ room: g.state.room, deaths: g.state.deaths })'));
   await H.idle(); await must('T_ESCAPE'); await H.idle();
   await H.route([[3.9, 21.0], [3.9, 19.0], [5.3, 14.0], [5.3, 12.0], [5.3, 7.4], [5.3, 5.75], [5.3, 4.0], [6.6, 1.0]]); await shot('seal-bar');
   await use(6.6, -0.5, 0.1, 'T_SEAL'); await H.idle(); await must('T_SEAL');

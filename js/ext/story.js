@@ -60,6 +60,7 @@ export function installStory(ext, G) {
     // 2.7.0: a save from before the decide step
     if ((done('T_END') || done('T_RETURN')) && !done('T_DECIDE')) ctx.state.tasks.push('T_DECIDE');
     if (G.peeled.includes('W_NEMAM1') && G.peeled.includes('W_NEMAM2')) setFlag('nema_open');
+    if (G.chobaCharms && flag('chose_free') && !G.charmsDown) G.chobaCharms.visible = false;   // 2.7.0: a save after her charms came down
     if (G.frontDoor && done('T_OUT')) { G.frontTo = 1; G.frontK = 1; G.frontDoor.position.x = -1.5; }
     // 2.4.0 #11: after ハル's answer the front door is the player's to open (the look-only 表の戸 gives way to the S_OUT station)
     { const I = ctx.world.interactables; G.outHit = G.outHit || I.find((o) => o.name === 'station:S_OUT'); G.omoteLook = G.omoteLook || I.find((o) => { const it = o.userData && o.userData.interact; return it && it.id === 'OMOTE_DOOR'; });
@@ -103,7 +104,7 @@ export function installStory(ext, G) {
     G.ghostStart('follow', { at: { room: 'SAGYO', x: 6.6, z: -0.5 }, floor: 1, rise: again ? 3.0 : 2.4, onCatch: catchChase });
     ctx.sound('stinger'); ctx.fx && ctx.fx.spook && ctx.fx.spook(0.7);
     later(() => say(again ? 'chase_reset' : 'chase_up', 6, { urgent: true }), 300);
-    later(() => { if (G.gh.mode === 'follow') { ctx.voiceLine && ctx.voiceLine('assets/voice/chase_haru-1.mp3', null, { prio: 'story' }); ctx.ui.say(`<span class="who">ハル</span>${haruCall()}`, 5); } }, 4200);
+    later(() => { if (G.gh.mode === 'follow') { ctx.voiceLine && ctx.voiceLine('assets/voice/chase_haru-1.mp3', null, { prio: 'story' }); ctx.ui.say(`<span class="who">ハル</span>「${haruCall()}」`, 5); } }, 4200);
   }
   async function safeBeat() {
     ctx.completeTask('T_ESCAPE'); ctx.checkpoint = null; hatchSpot();   // the hatch's seal spot back over the ladder (T_SEAL waits)
@@ -111,7 +112,7 @@ export function installStory(ext, G) {
     // 2.7.0 (director panel: she vanished off-screen, far behind): she comes on (no catch now) to the ring's edge near you, stops there, the eyes
     // go to her, she stands a moment and goes; then ハル speaks (update(): G.safeWait). Not more than 7 s of waiting
     G.gh.onCatch = null; G.safeWait = { t: 0 };
-    { const L = (ctx.data.talk.safe_call || [])[0]; if (L) { if (L.voice && ctx.voiceLine) ctx.voiceLine(L.voice, null, { prio: 'story' }); ctx.ui.say(`<span class="who">ハル</span>${L.text}`, 5); } }
+    { const L = (ctx.data.talk.safe_call || [])[0]; if (L) { if (L.voice && ctx.voiceLine) ctx.voiceLine(L.voice, null, { prio: 'story' }); ctx.ui.say(`<span class="who">ハル</span>「${L.text}」`, 5); } }
     ctx.save();
   }
   function safeStop() {
@@ -162,6 +163,8 @@ export function installStory(ext, G) {
     // up to ~5,900 draw calls a frame before). Not in the top view (/dot): it sees the rooms round you over their walls
     if (!/\/dot\//.test(location.pathname) && !ctx.roomCull) installRoomCull(ctx, { depth: 3, skip: (m) => { for (let n = m; n; n = n.parent) if (G.chigusa && n === G.chigusa.root) return true; return false; } });   // 千草さん walks from room to room: never culled with the room she stood in
     if (resume || scene || ctx.testScene) return;
+    // 2.7.0 (director panel 演出: 「戸が、ひとりでに閉まった」 was only words): the front door stands open and slides shut by itself
+    if (G.frontDoor) { G.frontK = 1; G.frontDoor.position.x = -1.5; G.frontTo = 0; ctx.sound('creak'); later(() => ctx.sound('noise', 'thud'), 900); later(() => { G.frontTo = null; }, 1500); }
     talk('opening', 'はじまり').then(() => { say('start', 6); if (ctx.mapTip) ctx.mapTip(); });
   });
 
@@ -424,14 +427,14 @@ export function installStory(ext, G) {
         const v = await ctx.choose({ who: '私', title: '帳場の格子', text: `櫛をハルさんに渡せば、表の戸は開く。ハルさんは、櫛を火鉢で燃やすつもりだ。${done('T_THINK') ? '\n燃やせば、千草さんは二度と櫛に会えない。' : ''}`, options: [{ id: 'no', label: 'まだ渡さない' }, { id: 'give', label: '櫛をハルさんに渡す', primary: !done('T_THINK') }] });
         if (v !== 'give') { if (v) ans('give_wait'); return false; }
         await talk('give', '帳場の格子');
-        removeItem('COMB'); if (G.ember) G.ember.material.color.setRGB(1, 0.45, 0.1);
+        removeItem('COMB'); if (G.ember) { G.ember.material.color.setRGB(1, 0.45, 0.1); G.flare = { t: 6, at: G.ember.position.clone().add(new THREE.Vector3(0, 0.25, 0)) }; ctx.sound('lighter'); }
         setFlag('chose_give'); decide(); return true;
       }
       await talk('last', '帳場の格子');
       const letters = flag('letters');
       const v = await ctx.choose({ who: '私', title: '帳場の格子', text: `格子の内側には、ハルさんが五十二年かけて貼った札。ハルさんは、自分の札の輪から出られない。${letters ? '\n札をはがせば、ハルさんは格子の外へ出て、千草さんに謝りに行ける。もう、ここには残らない。' : '\n（ハルさんが五十二年、何を思っていたのか、まだ分からない。家のどこかに、出さなかった手紙があるかもしれない。）'}`, options: [{ id: 'keep', label: 'ハルさんの札は、そのままにする', primary: !letters }, ...(letters ? [{ id: 'free', label: '帳場の格子の札を、はがす', primary: true }] : [])] });
       if (!v) return false;
-      if (v === 'free') { if (flag('nema_note')) await talk('free_note', '帳場の格子'); await talk('end_free', '帳場の格子'); if (G.chobaCharms) G.chobaCharms.visible = false; setFlag('chose_free'); return true; }
+      if (v === 'free') { if (flag('nema_note')) await talk('free_note', '帳場の格子'); await talk('end_free', '帳場の格子'); if (G.chobaCharms) G.charmsDown = { n: G.chobaCharms.count, t: 0 }; setFlag('chose_free');   /* 2.7.0: her charms come down one by one (update) */ return true; }
       if (!letters) ans('end_free_no');
       await talk('end_keep', '帳場の格子'); setFlag('chose_keep'); return true;
     },
@@ -482,6 +485,7 @@ export function installStory(ext, G) {
     // a short look toward a scene (2.5.0 #5: the burning charms on the lattice), eased; the player's own look takes over after it
     if (G.turnTo && ctx.fp) { const T0 = G.turnTo, p = ctx.camera.position; T0.t -= dt; const want = Math.atan2(-(T0.x - p.x), -(T0.z - p.z)); let d = want - ctx.fp.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); const k = Math.min(1, dt * 4); ctx.fp.yaw += d * k; const wp = Math.atan2(T0.y - p.y, Math.hypot(T0.x - p.x, T0.z - p.z)); ctx.fp.pitch += (wp - ctx.fp.pitch) * k; if (T0.t <= 0) G.turnTo = null; }
     if (!active) return;
+    if (G.charmsDown && G.chobaCharms) { const D = G.charmsDown; D.t += dt; if (D.t > 0.12) { D.t = 0; D.n -= 1; G.chobaCharms.count = Math.max(0, D.n); if (D.n % 4 === 0) ctx.sound('paper'); if (D.n <= 0) { G.chobaCharms.visible = false; G.charmsDown = null; } } }
     if (G.safeWait) { G.safeWait.t += dt; const p0 = cam(); if (G.gh.mode === 'off' || G.gh.room === 'MISE' || Math.hypot(G.gh.x - p0.x, G.gh.z - p0.z) < 3.4 || G.safeWait.t > 7) safeStop(); }
     const c = cam(), room = ctx.state.room;
     // the phone rings until it is answered: the bell of a black phone, from the phone (2.0, #5)
@@ -519,7 +523,7 @@ export function installStory(ext, G) {
     } else if (sealEl && !sealEl.hidden) sealEl.hidden = true;
   }
   const noise = (name, pos, n) => ctx.audio && ctx.audio.noise && ctx.audio.noise(name, { pos, n });
-  function voice(key) { const L = (ctx.data.talk[key] || [])[0]; if (!L) return; if (L.voice && ctx.voiceLine) ctx.voiceLine(L.voice); ctx.ui.say(`<span class="who">女の声</span>${L.text}`, 3); }
+  function voice(key) { const L = (ctx.data.talk[key] || [])[0]; if (!L) return; if (L.voice && ctx.voiceLine) ctx.voiceLine(L.voice); ctx.ui.say(`<span class="who">女の声</span>「${L.text}」`, 3); }
 
   installAsides(ext, G, { W, active: () => !!ctx && !done('T_BOX') && !(G.gh && ['hunt', 'follow', 'flue'].includes(G.gh.mode)) });
 
