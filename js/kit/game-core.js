@@ -1,4 +1,4 @@
-/* game-kit f5f574e8: js/game-core.js — edit in game-kit and run tools/kit-sync.js */
+/* game-kit 308d2b63: js/game-core.js — edit in game-kit and run tools/kit-sync.js */
 // The standard bootstrap of a 3D first-person game (docs/standard-3d.md). Wires the standard modules from DATA (game.json + data/*.json):
 //   runtime base  render-presets (renderer, lights, fog, post, quality tiers; the preset may be a name or { base, ...overrides }),
 //                 frame-guard (?perf overlay, dynamic resolution, job queue), controller (walk / look / touch),
@@ -827,7 +827,7 @@ export function createGame(cfg) {
       onEmphasize: (tg, on) => { if (gd.onEmphasize) return gd.onEmphasize(tg, on, ctx); glow(tg && tg.game, on); return true; },
       steps: t.steps.map((s, i) => ({
         id: `${t.id}.${i}`, title: kt(s.text), body: kt(s.body || ''), hint: kt(s.hint || (i === 0 ? t.hint : undefined)), emphasize: 'glow', target: s.emphasis ? { game: s.emphasis } : undefined,
-        done: s.done === 'room' ? () => state.room === stepRoom(s, t) || (s.past || []).includes(state.room) : s.done === 'look' ? () => !!ctx.target && `${ctx.target.kind}:${ctx.target.id}` === s.emphasis : s.done === 'item' ? () => state.inv.includes(String(s.emphasis || '').replace(/^item:/, '')) : s.done === 'task' ? () => state.tasks.includes(t.id) : undefined,
+        done: s.done === 'room' ? () => state.room === stepRoom(s, t) || (s.past || []).includes(state.room) : s.done === 'look' ? () => !!ctx.target && `${ctx.target.kind}:${ctx.target.id}` === s.emphasis : s.done === 'item' ? () => state.inv.includes(String(s.emphasis || '').replace(/^item:/, '')) : s.done === 'task' ? () => state.tasks.includes(t.id) : s.done === 'flag' ? () => state.flags.includes(s.flag) : undefined,   /* 1.48.5: done when the game sets steps[].flag (札の家: 「[E] で貼る」 ticked on a look, before the paste) */
       })),
     });
   }

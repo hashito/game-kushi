@@ -27,6 +27,8 @@ const api = {
 try {
   const q = arg('--query', args.includes('--qa') ? 'qa=1' : '');
   await p.goto(`${base}${q ? `?${q}` : ''}${mobile ? `${q ? '&' : '?'}touch=1` : ''}`);
+  // 2.7.0: a phone held upright - as if 「このまま遊ぶ」 was pressed once (kit phone-play.js gf.portraitOk), so the shots show the game
+  if (mobile && h > w && !args.includes('--rotate-card')) { await p.eval("localStorage.setItem('gf.portraitOk', '1'), 1"); await p.goto(`${base}${q ? `?${q}` : ''}${mobile ? `${q ? '&' : '?'}touch=1` : ''}`); }
   await p.waitFor("window.__game && document.getElementById('start-btn') && !document.getElementById('start-btn').disabled", 120000);
   log('ready');
   const steps = arg('--steps', null);

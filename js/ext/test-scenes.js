@@ -38,6 +38,8 @@ export const SCENES = [
   { id: 'end', group: '家', label: '帳場（結末の前・手紙あり）', tasks: [...DONE, 'T_THINK', 'T_RETURN', 'T_SQ1'], items: ITEMS2, peeled: [...PEEL3, 'F_FLUE', 'F_KOSHI'], flags: ['letters', 'returned'], fuda: 3, at: { x: 4.9, z: 23.4, yaw: -0.9, floor: 1 } },
   // 2.5.0 (play test 2026-11-23 #3 #4): 寝間 - the room she lived in; the wide flue mouth in 奥の室 to shut with two charms; the hatch after the return
   { id: 'nema', group: '地下', label: '寝間（暮らしの跡・広い煙道の口）', tasks: [...L1, ...L2, ...L3b], items: [...ITEMS2, 'KAKE_KUSHI'], peeled: [...PEEL2, 'F_DORO', 'F_NEMA'], fuda: 6, light: true, ghost: true, at: { x: 4.4, z: -16.2, yaw: -Math.PI / 2, floor: 0 } },
+  // 2.7.0: the wide mouth's old pair peeled - the note behind the lid (NEMA_NOTE) is there to read
+  { id: 'nema-note', group: '地下', label: '寝間（蓋の裏の紙）', tasks: [...L1, ...L2, ...L3b], items: [...ITEMS2, 'KAKE_KUSHI'], peeled: [...PEEL2, 'F_DORO', 'F_NEMA', 'W_NEMAM1', 'W_NEMAM2'], flags: ['nema_open'], fuda: 8, light: true, ghost: true, at: { x: 5.2, z: -12.4, yaw: 0, floor: 0 } },
   { id: 'wide', group: '地下', label: '奥の室の広い煙道の口（札を二枚）', tasks: [...L1, ...L2, ...L3c, 'T_KOSHI', 'T_OKUMURO'], items: ITEMS2, peeled: [...PEEL3, 'F_FLUE', 'F_KOSHI'], seals: { K_IBU: 1 }, fuda: 4, light: true, ghost: true, at: { x: 5.5, z: -20.6, yaw: Math.PI, floor: 0 } },
   { id: 'return-shut', group: '家', label: '揚げ戸（櫛を返した後）', tasks: [...DONE, 'T_THINK', 'T_RETURN'], items: ITEMS2, peeled: [...PEEL3, 'F_FLUE', 'F_KOSHI'], flags: ['returned'], fuda: 3, at: { x: 6.6, z: 1.4, yaw: 0, floor: 1 } },
 ];

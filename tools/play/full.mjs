@@ -148,10 +148,11 @@ export default async (api) => {
     // 2.5.0 #3 「くしを返した後は地下に行けない」: the lid is shut and the ladder says why
     { await sleep(1500); const pr = await H.use(6.6, -0.5, 0.1); log('  ladder after the return |', pr); const down = await G('g.floor'); if (down === 0) throw new Error('ERROR went down after the return'); await H.idle(); }
     await H.route([[5.3, 4.0], [5.3, 5.75], [5.3, 7.4], [5.3, 12.0], [5.3, 14.0], [3.9, 19.0], [3.9, 21.0], [4.9, 23.2]]);
+    if (LET) await G('g.setFlag("nema_note", { silent: true }), 1');   // 2.7.0: as if 寝間's note was read (tools/play/nema-note.mjs walks there)
     await pre([END]); await use(5.7, 22.5, 1.0, 'T_END ' + END); await sleep(800); await H.idle(3000); await H.idle();
   }
   // 2.4.0 #11: walk to the front door and open it
-  await H.idle(); await must('T_END'); if (await G('g.state.ended')) throw new Error('ERROR ended before the front door');
+  await H.idle(); await must('T_END'); await must('T_DECIDE'); log('  fuda at the end', await G('kc.fuda')); if (await G('g.state.ended')) throw new Error('ERROR ended before the front door');
   await H.route([[3.6, 23.0], [1.7, 23.0], [1.3, 24.4]]); await H.face(1.3, 25.45, 1.05); await sleep(300); await shot('front-door');
   await use(1.3, 25.45, 1.05, 'T_OUT'); await sleep(2000); await shot('front-open'); await H.idle(3000); await H.idle();
   await sleep(1500); await shot('ending');

@@ -12,6 +12,7 @@
 //             mouth has a lid: shut it, paste on it; she always takes the weakest road)          T_BOX  the comb (L4)
 //   then she wants her comb: she presses the seals (they char and fall, ~22 s a charm); run the corridor to the ladder (T_ESCAPE).
 // A catch never strands the player: each phase has its own fixed checkpoint and its own reset (resetFlue, resetHunt), also on a resume.
+import { installRoomCull } from '../kit/room-cull.js';
 import * as THREE from 'three';
 import { W } from './words.js';
 import { edgeStrength } from './roads.js';
@@ -150,6 +151,9 @@ export function installStory(ext, G) {
     apply();
     if (done('T_LIGHT') && !G.candleOut) G.light0(true);
     if (!ctx.testScene) placeGhost();
+    // 2.7.0 (weight): rooms behind shut doors, and the house above while you are underground, are not drawn (kit 1.46.8 room-cull;
+    // up to ~5,900 draw calls a frame before). Not in the top view (/dot): it sees the rooms round you over their walls
+    if (!/\/dot\//.test(location.pathname) && !ctx.roomCull) installRoomCull(ctx, { depth: 3 });
     if (resume || scene || ctx.testScene) return;
     talk('opening', 'はじまり').then(() => { say('start', 6); if (ctx.mapTip) ctx.mapTip(); });
   });
@@ -258,6 +262,7 @@ export function installStory(ext, G) {
     // 2.5.0 #3 「２枚とか３枚で塞いだり」: a wide mouth says what one charm does there, and when it holds
     if (G.sealNeed && G.sealNeed(id) > 1) { const need = G.sealNeed(id); const hold = { still: () => !done('T_BOX') }; if (n < need && !flag('wide_half')) { setFlag('wide_half'); say('wide_half', 6, hold); } else if (n === need && !flag('wide_full')) { setFlag('wide_full'); say('wide_full', 5); } }
     if (id === 'K_NAKA' && done('T_PEEL1') && !done('T_PASTE1') && !flag('naka_paste')) { setFlag('naka_paste'); later(() => talk('paste1', '帳場の声'), 300); return; }
+    if (id === 'K_IBU' && G.gh && G.gh.mode === 'flue') setFlag('ibu_paste');   // 2.7.0: the T_TRAP step 「[E] で札を貼る」 is done by the paste itself
     flueCheck();
   });
   ext.on('kushi:lid', ({ id }) => { if (!flag('lid_said')) { setFlag('lid_said'); say('lid_close', 5, { still: () => !done('T_BOX') }); } flueCheck(); });

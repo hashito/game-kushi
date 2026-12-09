@@ -1,5 +1,5 @@
 {
-  "kit": "f5f574e8",
+  "kit": "308d2b63",
   "dest": "js/kit",
   "modules": [
     "game-core",
@@ -106,7 +106,8 @@
     "dot-post",
     "phone-play",
     "dot-world",
-    "kamishibai"
+    "kamishibai",
+    "room-cull"
   ],
   "css": "css/kit.css",
   "cssExtra": [
@@ -152,10 +153,11 @@
     "mark-sight.mjs",
     "pick-overlap.mjs",
     "rest-check.mjs",
-    "check-start.mjs"
+    "check-start.mjs",
+    "check-room-cull.mjs"
   ],
   "hashes": {
-    "js\\kit\\game-core.js": "06727dd1b158",
+    "js\\kit\\game-core.js": "4921014ec36b",
     "js\\kit\\item-kinds.js": "9b67d808c2f3",
     "js\\kit\\item-models.js": "5cc334f5801e",
     "js\\kit\\prop-geo.js": "89b9dabf8cf4",
@@ -322,7 +324,9 @@
     "tools/fleet-links.cjs": "fde3658fbbc3",
     "tools/page-head.cjs": "86cd8bc11c04",
     "tools/text-fit.mjs": "daa937fcaa78",
-    "tools/ladder-aim.mjs": "c4fe1a7efb60"
+    "tools/ladder-aim.mjs": "c4fe1a7efb60",
+    "js\\kit\\room-cull.js": "fccaec62cd3e",
+    "tools/check-room-cull.mjs": "bc01eca6e03d"
   },
   "textures": [
     "tatami_old",
