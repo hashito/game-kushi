@@ -63,7 +63,7 @@ export default async (api) => {
   if (await G('g.state.tasks.includes("T_HARU2")')) throw new Error('ERROR T_HARU2 done without asking');
   await H.route([[3.9, 19.0], [3.9, 21.0], [4.9, 23.2]]); await H.face(5.7, 22.5, 1.0); await sleep(300); await shot('haru2');
   await use(5.7, 22.55, 1.0, 'T_HARU2'); await H.idle(); await must('T_HARU2');
-  await H.route([[3.9, 21.0], [3.9, 19.0], [5.3, 14.0]]);
+  await H.route([[3.9, 21.0], [3.9, 19.0], [3.9, 18.4], [5.3, 15.2], [5.3, 14.0]]);
   if (LET) { await H.walkTo(6.5, 16.5); await use(7.45, 16.5, 0.9, 'T_SQ1'); await H.idle(); const lt = await G('g.state.flags.includes("letters")'); log('  letters', lt); if (!lt) throw new Error('ERROR letters not read'); }
   // the mill and the hatch
   await H.route([[5.3, 14.0], [5.3, 12.0], [5.3, 7.4], [5.3, 5.75], [5.3, 4.0], [6.6, 1.0]]);
@@ -128,17 +128,17 @@ export default async (api) => {
   await use(6.6, -0.5, 1.2, 'ladder up'); await sleep(1500);
   log('dead?', await G('({ room: g.state.room, deaths: g.state.deaths })'));
   // 2.2: the thing follows up the ladder - run through the house to 店の間 (the 帳場 threshold), then back to the hatch to seal it
-  await shot('chase-up'); await H.route([[5.3, 4.0], [5.3, 5.75], [5.3, 7.4], [5.3, 12.0], [5.3, 14.0], [3.9, 19.0], [3.9, 21.0], [4.6, 22.6]], { run: true });
+  await shot('chase-up'); await H.route([[5.3, 4.0], [5.3, 5.75], [5.3, 7.4], [5.3, 12.0], [5.3, 14.0], [5.3, 15.2], [3.9, 18.4], [3.9, 19.0], [3.9, 21.0], [4.6, 22.6]], { run: true });
   for (let i = 0; i < 30 && !(await G('g.state.tasks.includes("T_ESCAPE")')); i++) await sleep(300);
   await sleep(900); log('  she', await G('({ mode: kc.gh.mode, x: +kc.gh.x.toFixed(2), z: +kc.gh.z.toFixed(2), room: kc.gh.room, vis: kc.chigusa.root.visible, mask: kc.chigusa.body && kc.chigusa.body.layers ? kc.chigusa.body.layers.mask : null, cam: [+g.camera.position.x.toFixed(2), +g.camera.position.z.toFixed(2)] })'));
   await shot('safe'); for (let i = 0; i < 30 && !(await G('kc.gh.fade > 0 || kc.gh.mode === "off"')); i++) await sleep(300); await sleep(900); await shot('safe-she');   // she has come to the ring's edge and stands log('dead?', await G('({ room: g.state.room, deaths: g.state.deaths })'));
   await H.idle(); await must('T_ESCAPE'); await H.idle();
-  await H.route([[3.9, 21.0], [3.9, 19.0], [5.3, 14.0], [5.3, 12.0], [5.3, 7.4], [5.3, 5.75], [5.3, 4.0], [6.6, 1.0]]); await shot('seal-bar');
+  await H.route([[3.9, 21.0], [3.9, 19.0], [3.9, 18.4], [5.3, 15.2], [5.3, 14.0], [5.3, 12.0], [5.3, 7.4], [5.3, 5.75], [5.3, 4.0], [6.6, 1.0]]); await shot('seal-bar');
   await use(6.6, -0.5, 0.1, 'T_SEAL'); await H.idle(); await must('T_SEAL');
   await st('L4 done'); if (UPTO === 'L4') return;
   // ---- L5 ----
   if (END === 'give') {
-    await H.route([[5.3, 4.0], [5.3, 5.75], [5.3, 7.4], [5.3, 12.0], [5.3, 14.0], [3.9, 19.0], [3.9, 21.0], [4.9, 23.2]]);
+    await H.route([[5.3, 4.0], [5.3, 5.75], [5.3, 7.4], [5.3, 12.0], [5.3, 14.0], [5.3, 15.2], [3.9, 18.4], [3.9, 19.0], [3.9, 21.0], [4.9, 23.2]]);
     await pre(['give']); await use(5.7, 22.5, 1.0, 'T_END give'); await sleep(800); await H.idle();
   } else {
     await H.walkTo(1.6, 2.2); await pre(['away', 'muro', 'shut', 'haru', 'burn']); await use(0.75, 2.2, 0.9, 'T_THINK'); await sleep(800);
@@ -148,7 +148,7 @@ export default async (api) => {
     await H.walkTo(6.6, 1.0); await pre(['yes']); await use(6.6, -0.5, 0.1, 'T_RETURN'); await sleep(800); await H.idle(); await must('T_RETURN'); await shot('returned');
     // 2.5.0 #3 「くしを返した後は地下に行けない」: the lid is shut and the ladder says why
     { await sleep(1500); const pr = await H.use(6.6, -0.5, 0.1); log('  ladder after the return |', pr); const down = await G('g.floor'); if (down === 0) throw new Error('ERROR went down after the return'); await H.idle(); }
-    await H.route([[5.3, 4.0], [5.3, 5.75], [5.3, 7.4], [5.3, 12.0], [5.3, 14.0], [3.9, 19.0], [3.9, 21.0], [4.9, 23.2]]);
+    await H.route([[5.3, 4.0], [5.3, 5.75], [5.3, 7.4], [5.3, 12.0], [5.3, 14.0], [5.3, 15.2], [3.9, 18.4], [3.9, 19.0], [3.9, 21.0], [4.9, 23.2]]);
     if (LET) await G('g.setFlag("nema_note", { silent: true }), 1');   // 2.7.0: as if 寝間's note was read (tools/play/nema-note.mjs walks there)
     await pre([END]); await use(5.7, 22.5, 1.0, 'T_END ' + END); await sleep(800); await H.idle(3000); await H.idle();
   }
