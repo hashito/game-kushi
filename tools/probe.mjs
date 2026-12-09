@@ -11,7 +11,7 @@ const out = arg('--out', 'shots/probe'); fs.mkdirSync(out, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const port = 47000 + Math.floor(Math.random() * 900);
 const server = spawn(process.execPath, [path.join(import.meta.dirname, 'serve.js'), '--port', String(port), ...(args.includes('--public') ? ['--public'] : [])], { stdio: 'ignore' });
-const base = `http://127.0.0.1:${port}/${arg('--path', '')}`;
+const base = arg('--url', '') ? arg('--url', '').replace(/\/?$/, '/') + arg('--path', '') : `http://127.0.0.1:${port}/${arg('--path', '')}`;   // --url https://…: the live site (2.7.0)
 for (let i = 0; i < 50; i++) { if (await fetch(base).then((r) => r.ok).catch(() => false)) break; await sleep(100); }
 const [w, h] = (arg('--size', '1280x720')).split('x').map(Number);
 const mobile = args.includes('--mobile');
